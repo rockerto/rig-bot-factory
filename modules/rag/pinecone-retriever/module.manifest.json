@@ -1,0 +1,75 @@
+{
+  "$schema": "../../../docs/module-manifest.schema.json",
+  "name": "rag/pinecone-retriever",
+  "function": "rag",
+  "scenario_fit": [
+    "bot con base de conocimiento propia indexada en Pinecone que necesita recuperar contexto relevante antes de responder",
+    "conversation-engine restringido a dominio (rag-restricted) que exige un similarityMax por consulta para decidir routing o safe-fallback"
+  ],
+  "origin": {
+    "repo": "rigbot-job",
+    "paths": [
+      "apps/api/src/lib/rag/vector_retriever.ts",
+      "apps/api/src/lib/rag/retriever.ts",
+      "apps/api/src/lib/ingest/openai_embedder.ts",
+      "apps/api/src/lib/ingest/pinecone_store.ts"
+    ]
+  },
+  "runtime": "nextjs",
+  "mount": "modules/rag/pinecone-retriever",
+  "deps": [
+    "@pinecone-database/pinecone@4.0.0",
+    "openai@4.70.0"
+  ],
+  "env": [
+    {
+      "key": "PINECONE_API_KEY",
+      "required": true,
+      "description": "API key del proyecto Pinecone. https://app.pinecone.io"
+    },
+    {
+      "key": "PINECONE_INDEX",
+      "required": true,
+      "description": "Nombre del index Pinecone a consultar (debe existir y tener la misma dimensión que el embedder)."
+    },
+    {
+      "key": "OPENAI_API_KEY",
+      "required": true,
+      "description": "Habilita OpenAiEmbedder (text-embedding-3-large) para vectorizar la query. https://platform.openai.com/api-keys"
+    },
+    {
+      "key": "PINECONE_NAMESPACE",
+      "required": false,
+      "description": "Namespace Pinecone del cliente/bot. Default namespace raíz (string vacío) si se omite."
+    },
+    {
+      "key": "OPENAI_EMBEDDING_MODEL",
+      "required": false,
+      "description": "Modelo de embeddings. Default text-embedding-3-large."
+    },
+    {
+      "key": "OPENAI_EMBEDDING_DIMENSION",
+      "required": false,
+      "description": "Dimensión del vector. Default 3072 (debe matchear la dimensión del index Pinecone)."
+    }
+  ],
+  "slots": {
+    "descripcion": "sin slots propios — namespace/modelo/dimensión se resuelven vía env, no vía config del assembler."
+  },
+  "provides": [
+    "rag.retrieve"
+  ],
+  "requires": [],
+  "compatible_with": [
+    "conversation-engine/rag-restricted"
+  ],
+  "gotchas": [
+    "retrieve() nunca lanza: si falta cualquiera de las 3 env vars requeridas, o si embedQuery/query fallan (429, red, index inexistente), degrada a { similarityMax: 0, chunks: [] } — el caller (conversation-engine) debe tratar ese resultado como 'sin evidencia', no como error.",
+    "El cliente OpenAI y el índice Pinecone se instancian lazy en un singleton dentro de getRetriever(), nunca en top-level — require/import de este módulo sin env vars no lanza.",
+    "PINECONE_NAMESPACE debe coincidir exactamente con el namespace usado al indexar los documentos (el pipeline de ingesta, fuera de este módulo, es quien puebla el index) — un namespace equivocado no da error, da 0 resultados silenciosamente.",
+    "OPENAI_EMBEDDING_DIMENSION debe matchear la dimensión configurada en el index de Pinecone al crearlo (default 3072 para text-embedding-3-large) — un mismatch de dimensión hace que Pinecone rechace la query.",
+    "Pinecone serverless no soporta groupBy/listSources real — este módulo solo expone retrieve(); la gestión de upsert/listSources/deleteBySource de un pipeline de ingesta queda fuera de su scope (pertenece a un módulo doc-pipeline separado, no incluido acá).",
+    "similarityMax es el score del primer match devuelto por Pinecone (ya viene ordenado desc) — es la señal que el conversation-engine usa para decidir routing/safe-fallback, no se recalcula acá."
+  ],
+  "status": "extraido-sin-probar"
+}

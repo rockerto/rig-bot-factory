@@ -1,0 +1,51 @@
+{
+  "$schema": "../../../docs/module-manifest.schema.json",
+  "name": "widget/embed-core",
+  "function": "widget",
+  "scenario_fit": [
+    "cualquier bot que necesite un widget de chat embebible (burbuja flotante + ventana) en un sitio web de terceros"
+  ],
+  "origin": {
+    "repo": "rigbot-deepseek",
+    "paths": [
+      "public/rigbot-widget-core.js",
+      "pages/api/widget.js"
+    ]
+  },
+  "runtime": "node",
+  "mount": "modules/widget/embed-core",
+  "deps": [],
+  "env": [],
+  "slots": {
+    "descripcion": "bot_id y brand_name los declara el módulo base (bot.config.json compartido); este módulo solo agrega slots propios de theming/copy del widget. color primario también puede sobreescribirse por request vía query param ?color=#rrggbb (default neutro si falta o es inválido).",
+    "welcome_message": {
+      "type": "string",
+      "required": false,
+      "default": "Hola 👋 ¿En qué puedo ayudarte hoy?",
+      "description": "primer mensaje que muestra el bot al abrir la ventana de chat."
+    },
+    "whatsapp_number": {
+      "type": "string",
+      "required": false,
+      "default": "",
+      "description": "número E.164 sin '+' para la burbuja opcional de WhatsApp. Vacío = burbuja no se muestra."
+    }
+  },
+  "provides": [
+    "widget.embed"
+  ],
+  "requires": [
+    "http.api"
+  ],
+  "compatible_with": [],
+  "gotchas": [
+    "el bundle client-side (widget-core.js) NO trae backend URL hardcodeada: lee window.__RIGBOT_CONFIG.apiUrl, que widgetHandler arma en request-time como `${proto}://${req.headers.host}/api/chat` — si el bot corre detrás de un proxy que no setea x-forwarded-proto, cae a 'https' por default.",
+    "widgetHandler concatena un snippet `window.__RIGBOT_CONFIG = {...}` seguido del contenido íntegro de widget-core.js en una sola respuesta JS — no hay una segunda ruta que sirva widget-core.js por separado; si el caller espera dos <script> tags (loader + core) como en el origen, no aplica aquí.",
+    "color primario solo se acepta si matchea ^#[0-9a-fA-F]{6}$ (query param ?color=); cualquier otro valor cae al default neutro #0f172a — evita inyección de CSS arbitrario vía query string.",
+    "el verde de WhatsApp (#25D366) queda hardcodeado a propósito: es el color de marca de WhatsApp, no branding del cliente — el theming por primaryColor solo toca burbuja de chat, header, botón enviar y burbuja de mensaje del usuario.",
+    "brand_name/welcome_message/whatsapp_number se leen de bot.config.json (slots) en process.cwd() vía fs.readFileSync; si el archivo no existe o no parsea, cae a defaults neutros sin lanzar — el módulo es import-safe y widgetHandler-safe sin ese archivo presente.",
+    "el payload que sendMessage() postea a apiUrl es { message, clientId, sessionId, conversationHistory, sessionState } — sessionState es un blob opaco que el widget solo pasa de ida y vuelta (lo inicializa null, lo actualiza con data.sessionState de la respuesta); este módulo no interpreta ni requiere lead-capture, así que funciona igual con o sin un módulo de leads montado.",
+    "sendMessage() lee data.response o, si falta, data.reply — cubre tanto el contrato original de rigbot-deepseek (response) como el de modules/base/node-serverless (reply)."
+  ],
+  "status": "extraido-sin-probar"
+}

@@ -1,0 +1,16 @@
+{
+  "scenario": "postventa-ecommerce",
+  "description": "Postventa e-commerce / seguimiento de pedidos vía widget. [PENDIENTE: módulos aún no extraídos al catálogo — mover a scenarios/ cuando gen-catalog los liste]",
+  "slots": {
+    "bot_id": "postventa-ecommerce-bot",
+    "brand_name": "Mi Negocio"
+  },
+  "modules": [
+    "base/node-serverless",
+    "widget/embed-core",
+    "conversation-engine/sales-guided",
+    "config/client-config",
+    "session/ttl-memory",
+    "notifications/email-resend"
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "scenario": "booking-standalone",
+  "description": "Motor de booking standalone multi-tenant. Arquetipo rig-agenda. [PENDIENTE: módulos aún no extraídos al catálogo — mover a scenarios/ cuando gen-catalog los liste]",
+  "slots": {
+    "bot_id": "booking-standalone-bot",
+    "brand_name": "Mi Negocio"
+  },
+  "modules": [
+    "base/next-app-router",
+    "booking/standalone-service",
+    "channel/gmail",
+    "leads/rigflow-emitter",
+    "auth/nextauth-google",
+    "notifications/email-resend"
+  ]
+}

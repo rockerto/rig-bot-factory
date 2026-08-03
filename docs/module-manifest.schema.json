@@ -1,0 +1,81 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "RIG Bot Factory · module.manifest.json",
+  "type": "object",
+  "required": ["name", "function", "origin", "runtime", "deps", "env", "provides", "requires", "status"],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": { "type": "string" },
+    "name": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*/[a-z0-9][a-z0-9-]*$" },
+    "function": {
+      "type": "string",
+      "enum": [
+        "base",
+        "conversation-engine",
+        "channel",
+        "widget",
+        "rag",
+        "booking",
+        "leads",
+        "dashboard",
+        "auth",
+        "notifications",
+        "payments",
+        "voice",
+        "funnel",
+        "doc-pipeline",
+        "safety",
+        "config",
+        "session"
+      ]
+    },
+    "scenario_fit": { "type": "array", "items": { "type": "string" } },
+    "origin": {
+      "type": "object",
+      "required": ["repo", "paths"],
+      "additionalProperties": false,
+      "properties": {
+        "repo": { "type": "string" },
+        "paths": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "runtime": { "type": "string", "enum": ["node", "nextjs", "python"] },
+    "mount": { "type": "string" },
+    "deps": { "type": "array", "items": { "type": "string" } },
+    "env": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["key", "required", "description"],
+        "additionalProperties": false,
+        "properties": {
+          "key": { "type": "string", "pattern": "^[A-Z][A-Z0-9_]*$" },
+          "required": { "type": "boolean" },
+          "description": { "type": "string" }
+        }
+      }
+    },
+    "slots": {
+      "type": "object",
+      "properties": {
+        "descripcion": { "type": "string" }
+      },
+      "additionalProperties": {
+        "type": "object",
+        "required": ["type"],
+        "additionalProperties": false,
+        "properties": {
+          "type": { "type": "string", "enum": ["string", "number", "boolean", "object", "array"] },
+          "required": { "type": "boolean" },
+          "default": {},
+          "description": { "type": "string" }
+        }
+      }
+    },
+    "provides": { "type": "array", "items": { "type": "string" } },
+    "requires": { "type": "array", "items": { "type": "string" } },
+    "compatible_with": { "type": "array", "items": { "type": "string" } },
+    "gotchas": { "type": "array", "items": { "type": "string" } },
+    "status": { "type": "string", "enum": ["verificado", "extraido-sin-probar", "stub"] }
+  }
+}

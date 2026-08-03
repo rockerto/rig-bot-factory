@@ -1,0 +1,15 @@
+{
+  "scenario": "cobranza-recordatorios",
+  "description": "Bot de cobranza y recordatorios multicanal con suscripción. [PENDIENTE: módulos aún no extraídos al catálogo — mover a scenarios/ cuando gen-catalog los liste]",
+  "slots": {
+    "bot_id": "cobranza-recordatorios-bot",
+    "brand_name": "Mi Negocio"
+  },
+  "modules": [
+    "base/node-serverless",
+    "channel/whatsapp-cloud",
+    "notifications/multichannel",
+    "config/plan-limits",
+    "payments/mercadopago-recurring"
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "scenario": "captacion-multicanal",
+  "description": "Captación multi-canal full: widget + WhatsApp + voz + scoring. [PENDIENTE: módulos aún no extraídos al catálogo — mover a scenarios/ cuando gen-catalog los liste]",
+  "slots": {
+    "bot_id": "captacion-multicanal-bot",
+    "brand_name": "Mi Negocio"
+  },
+  "modules": [
+    "base/next-app-router",
+    "widget/embed-esbuild",
+    "channel/whatsapp-cloud",
+    "leads/scoring",
+    "voice/vapi-agent",
+    "dashboard/lead-pipeline"
+  ]
+}

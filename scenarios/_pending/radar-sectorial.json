@@ -1,0 +1,14 @@
+{
+  "scenario": "radar-sectorial",
+  "description": "Radar de licitaciones sectorial por Telegram (nuevo rubro). [PENDIENTE: módulos aún no extraídos al catálogo — mover a scenarios/ cuando gen-catalog los liste]",
+  "slots": {
+    "bot_id": "radar-sectorial-bot",
+    "brand_name": "Mi Negocio"
+  },
+  "modules": [
+    "base/node-serverless",
+    "channel/telegram",
+    "funnel/subscription-cron",
+    "config/rubros"
+  ]
+}

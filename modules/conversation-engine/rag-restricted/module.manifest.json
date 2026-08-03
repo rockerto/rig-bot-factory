@@ -1,0 +1,73 @@
+{
+  "$schema": "../../../docs/module-manifest.schema.json",
+  "name": "conversation-engine/rag-restricted",
+  "function": "conversation-engine",
+  "scenario_fit": [
+    "bot de atención restringido a un dominio de conocimiento específico (normativa, políticas internas, catálogo) que no debe responder fuera de ese dominio",
+    "atención con volumen suficiente para justificar routing de costo: consultas simples a un modelo barato, consultas complejas a uno más caro"
+  ],
+  "origin": {
+    "repo": "rigbot-job",
+    "paths": [
+      "apps/api/src/lib/orchestrator/chat_orchestrator.ts",
+      "apps/api/src/lib/llm/anthropic_provider.ts",
+      "apps/api/src/lib/llm/llm_provider.ts",
+      "apps/api/src/lib/security/guardrail.ts",
+      "apps/api/src/lib/llm/prompts/system_dt.ts"
+    ]
+  },
+  "runtime": "nextjs",
+  "mount": "modules/conversation-engine/rag-restricted",
+  "deps": [
+    "@anthropic-ai/sdk@0.32.0"
+  ],
+  "env": [
+    {
+      "key": "ANTHROPIC_API_KEY",
+      "required": true,
+      "description": "Habilita el router classifier y la generación (modelo simple + modelo complejo). https://console.anthropic.com/settings/keys"
+    },
+    {
+      "key": "ANTHROPIC_MODEL_SIMPLE",
+      "required": false,
+      "description": "Modelo para el classifier y las consultas 'simple'. Default claude-haiku-4-5-20251001."
+    },
+    {
+      "key": "ANTHROPIC_MODEL_COMPLEX",
+      "required": false,
+      "description": "Modelo para consultas 'complejo'. Default claude-sonnet-4-6."
+    }
+  ],
+  "slots": {
+    "descripcion": "todo lo que define voz e identidad del bot entra vía RagRestrictedConfig (el parámetro config de chatReplyRag), que el assembler arma con config.get. Salvo system_prompt, todos los campos (classifierPrompt/guardrailMessage/handoffMessage/topK/threshold/modelos/maxTokens) caen a defaults genéricos si se omiten.",
+    "system_prompt": {
+      "type": "string",
+      "required": true,
+      "description": "Prompt de dominio del bot: qué sabe, reglas defensivas contra alucinación, tono. Se envía como bloque cacheado (cache_control ephemeral) junto al contexto RAG."
+    }
+  },
+  "provides": [
+    "chat.reply.rag"
+  ],
+  "requires": [
+    "rag.retrieve",
+    "config.get"
+  ],
+  "compatible_with": [
+    "rag/pinecone-retriever",
+    "config/client-config"
+  ],
+  "gotchas": [
+    "chatReplyRag() nunca lanza: sin ANTHROPIC_API_KEY degrada a un mensaje de disculpa; si retrieve()/generateReply() fallan (429, red), degrada a un mensaje de error genérico sin tumbar la sesión.",
+    "El router classifier SIEMPRE corre con el modelo 'simple' (Haiku), independiente de qué tan compleja resulte la consulta — solo la generación final usa el modelo 'complejo' cuando complexity >= complexityThreshold (default 6).",
+    "tool_choice forzado ({ type: 'tool', name: 'classify_intent' }) en el classifier: nunca se parsea JSON de texto libre, elimina 'Unexpected end of JSON input'. Si el modelo no devuelve tool_use (raro) o la llamada falla, degrada a intent 'simple' con complexity 5.",
+    "Prompt caching SIEMPRE habilitado en generateReply(): systemPrompt y el contexto RAG van en bloques separados con cache_control ephemeral — reduce ~90% el input cost en turnos subsiguientes con el mismo systemPrompt/contexto.",
+    "fuera_dominio y humano cortan el flujo ANTES de llamar a retrieve() y al LLM de generación — en esos dos casos solo corrió el classifier (Haiku, barato), cero costo de RAG/generación.",
+    "Los intents son genéricos (simple/complejo/fuera_dominio/humano) — el origen (rigbot-job, cliente Dirección del Trabajo) los llamaba laboral_simple/laboral_complejo y tenía un quinto intent 'emergencia' con handoff automático a un session takeover ('Bozal de Hierro'). Ese intent y su lógica de takeover NO se portaron: pertenecen a un módulo de safety/session separado, no a conversation-engine.",
+    "PII filter, session takeover ('Bozal de Hierro') y el prefix de safe-fallback ('Respuesta No Oficial') tampoco se portaron — son módulos de safety/session independientes en el origen. Este módulo es solo el router + RAG-restricted generation; si se necesita esa capa completa, componer con módulos de function 'safety'/'session' por separado.",
+    "El cliente Anthropic se instancia lazy en un singleton dentro de engine.ts (getClient()), nunca en top-level — import de este módulo sin ANTHROPIC_API_KEY no lanza.",
+    "config.systemPrompt cae a un prompt genérico ('responde solo con el contexto provisto') si se omite — en producción SIEMPRE se espera que el assembler lo llene vía config.get; el default es solo para no lanzar en dev/test.",
+    "requires 'rag.retrieve' se resuelve por inyección de dependencia: el assembler pasa la función retrieve() del módulo rag/pinecone-retriever (u otro compatible) como params.retrieve — este módulo no importa el módulo rag directamente."
+  ],
+  "status": "extraido-sin-probar"
+}

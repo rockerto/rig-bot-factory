@@ -1,0 +1,15 @@
+{
+  "scenario": "asesor-tributario-pyme",
+  "description": "Asesor tributario PyME (tax-light) con masking reversible. [PENDIENTE: módulos aún no extraídos al catálogo — mover a scenarios/ cuando gen-catalog los liste]",
+  "slots": {
+    "bot_id": "asesor-tributario-pyme-bot",
+    "brand_name": "Mi Negocio"
+  },
+  "modules": [
+    "base/python-fastapi",
+    "conversation-engine/graph-multiagent",
+    "rag/circulares-first",
+    "safety/masking-reversible",
+    "auth/whitelist-rbac"
+  ]
+}

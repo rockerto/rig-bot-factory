@@ -1,0 +1,18 @@
+{
+  "scenario": "crm-campanas",
+  "description": "CRM + campañas multi-canal con scoring y voz. Arquetipo rig-leads. [PENDIENTE: módulos aún no extraídos al catálogo — mover a scenarios/ cuando gen-catalog los liste]",
+  "slots": {
+    "bot_id": "crm-campanas-bot",
+    "brand_name": "Mi Negocio"
+  },
+  "modules": [
+    "base/next-app-router",
+    "channel/whatsapp-cloud",
+    "leads/capture-statemachine",
+    "leads/scoring",
+    "voice/vapi-agent",
+    "notifications/email-resend",
+    "dashboard/lead-pipeline",
+    "auth/firebase-admin"
+  ]
+}

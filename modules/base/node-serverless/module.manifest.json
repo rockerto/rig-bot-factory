@@ -1,0 +1,56 @@
+{
+  "$schema": "../../../docs/module-manifest.schema.json",
+  "name": "base/node-serverless",
+  "function": "base",
+  "scenario_fit": [
+    "cualquier bot que exponga API HTTP propia (chat + widget) sin depender de Next.js"
+  ],
+  "origin": {
+    "repo": "rigbot-deepseek",
+    "paths": [
+      "pages/api/chat.js",
+      "pages/api/widget.js"
+    ]
+  },
+  "runtime": "node",
+  "deps": [
+    "express@4.21.2"
+  ],
+  "env": [
+    {
+      "key": "PORT",
+      "required": false,
+      "description": "puerto HTTP del servidor Express. Default 3000."
+    }
+  ],
+  "slots": {
+    "descripcion": "bot_id y brand_name viven en el manifest base pero los inyecta el assembler en bot.config.json (compartidos por todos los módulos); system_prompt es específico de este slot si el conversation-engine montado lo consume.",
+    "bot_id": {
+      "type": "string",
+      "required": true,
+      "description": "identificador del bot ensamblado, usado en /health y como clientId por defecto."
+    },
+    "brand_name": {
+      "type": "string",
+      "required": true,
+      "description": "nombre de marca del bot, disponible para los módulos montados vía bot.config.json."
+    },
+    "system_prompt": {
+      "type": "string",
+      "required": false,
+      "description": "prompt de sistema opcional, lo consume el conversation-engine montado si lo soporta."
+    }
+  },
+  "provides": [
+    "http.api"
+  ],
+  "requires": [],
+  "compatible_with": [],
+  "gotchas": [
+    "server.js y widget.js de rigbot-deepseek eran handlers Next.js (pages/api/*.js) acoplados a Firestore/firebase-admin; este módulo NO es un port literal, es la misma forma (chat handler + widget loader) reimplementada como servidor Express standalone sin credenciales hardcodeadas.",
+    "wiring.js resuelve módulos por convención de carpetas (modules/<funcion>/*/src/index.js), no por nombre fijo — si dos módulos de la misma función están montados, toma el primero en orden alfabético de readdirSync.",
+    "cada pieza del flujo (config/session/leads) es opcional y degrada con gracia; solo conversation-engine es indispensable — sin él, POST /api/chat responde 501.",
+    "GET /api/widget asume que el módulo widget expone modules/widget/embed-core/src con export widgetHandler(req, res); si el nombre del módulo widget montado es distinto, este endpoint no lo encuentra."
+  ],
+  "status": "extraido-sin-probar"
+}

@@ -1,0 +1,50 @@
+{
+  "$schema": "../../../docs/module-manifest.schema.json",
+  "name": "conversation-engine/sales-guided",
+  "function": "conversation-engine",
+  "scenario_fit": [
+    "funnel de ventas con 3 modos de empuje (vender / captura / informar) según qué tan agresivo debe ser el bot",
+    "atención WhatsApp con agenda donde el modo vender debe saber si el negocio agenda horas o cierra venta directa"
+  ],
+  "origin": {
+    "repo": "rig-funnel",
+    "paths": [
+      "src/lib/llm/driver.ts"
+    ]
+  },
+  "runtime": "nextjs",
+  "mount": "modules/conversation-engine/sales-guided",
+  "deps": [],
+  "env": [
+    {
+      "key": "OPENAI_API_KEY",
+      "required": false,
+      "description": "Habilita OpenAiDriver (gpt-4o-mini). Sin ella, getLlmDriver() degrada a EchoDriver (determinista, $0). https://platform.openai.com/api-keys"
+    }
+  ],
+  "slots": {
+    "descripcion": "el system prompt final lo arma este módulo combinando tenant.basePrompt + businessInfo + catalog + los bloques SALES_CORE/OBJECTION_PLAYBOOK/modeInstruction fijos; el nicho y la persona entran vía TenantConfig, no como slot del manifest."
+  },
+  "provides": [
+    "chat.reply.sales"
+  ],
+  "requires": [
+    "config.get"
+  ],
+  "compatible_with": [
+    "config/client-config",
+    "leads/capture-statemachine",
+    "booking/anti-double-lock"
+  ],
+  "gotchas": [
+    "El LLM va detrás de interfaz: la máquina de captura de leads es determinista y vive en otro módulo (leads/capture-statemachine); este driver SOLO maneja la conversación libre (responder dudas, aportar valor, manejar objeciones). No incluye detección de intención — eso lo hacen los detectores es-CL de leads/capture-statemachine.",
+    "EchoDriver es el fallback determinista y $0: getLlmDriver() lo usa automáticamente si falta OPENAI_API_KEY, para tests y para operar sin costo. Nunca lanza.",
+    "SALES_CORE y OBJECTION_PLAYBOOK son bloques de prompt fijos y genéricos (heredados del cerebro rigbot-2.5, abstraídos de salud a cualquier rubro) — no llevan marca ni nicho hardcodeado; toda la identidad del negocio entra vía TenantConfig (businessName, businessInfo, offer, catalog, basePrompt).",
+    "modeInstruction('vender', ...) cambia de guion según tenant.usesBooking: si el negocio agenda horas, empuja a reservar; si es venta directa, prohíbe ofrecer citas y cierra el pedido en el chat. No confundir los dos sub-guiones al configurar el tenant.",
+    "El catálogo (tenant.catalog) es la ÚNICA fuente de precios que el driver puede citar — si está vacío, el prompt instruye explícitamente a no inventar precios y derivar al equipo.",
+    "OpenAiDriver.chat() atrapa cualquier error de fetch o !res.ok y devuelve null en vez de lanzar; reply() cae a un mensaje de disculpa genérico y summarize() devuelve null (el caller debe tratar null como 'sin resumen', no como error).",
+    "El historial que se envía a la API se recorta a los últimos 20 mensajes (reply) y 50 mensajes (summarize) — ventana de contexto fija, no configurable desde este módulo.",
+    "El cliente OpenAI se llama vía fetch directo (sin SDK) y la key se pasa recién en el constructor de OpenAiDriver — getLlmDriver() lee process.env.OPENAI_API_KEY en tiempo de llamada, nunca en el top-level del módulo: import/require sin la env var no lanza."
+  ],
+  "status": "extraido-sin-probar"
+}

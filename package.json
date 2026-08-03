@@ -1,0 +1,14 @@
+{
+  "name": "rig-bot-factory",
+  "version": "0.1.0",
+  "private": true,
+  "type": "commonjs",
+  "description": "Fábrica de chatbots modular RIG: catálogo de módulos white-label + constructor determinista",
+  "scripts": {
+    "catalog": "node constructor/gen-catalog.mjs",
+    "catalog:check": "node constructor/gen-catalog.mjs --check"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^0.57.0"
+  }
+}

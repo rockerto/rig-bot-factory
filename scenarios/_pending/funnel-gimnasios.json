@@ -1,0 +1,16 @@
+{
+  "scenario": "funnel-gimnasios",
+  "description": "Funnel Meta → WhatsApp para gimnasios con suscripción recurrente. [PENDIENTE: módulos aún no extraídos al catálogo — mover a scenarios/ cuando gen-catalog los liste]",
+  "slots": {
+    "bot_id": "funnel-gimnasios-bot",
+    "brand_name": "Mi Negocio"
+  },
+  "modules": [
+    "base/next-app-router",
+    "funnel/meta-capi",
+    "channel/whatsapp-cloud",
+    "leads/capture-statemachine",
+    "booking/anti-double-lock",
+    "payments/mercadopago-recurring"
+  ]
+}

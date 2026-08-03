@@ -1,0 +1,21 @@
+{
+  "scenario": "bot-laboral-institucional",
+  "description": "Bot laboral ciudadano para institución (clon job) con Turnstile. [PENDIENTE: módulos aún no extraídos al catálogo — mover a scenarios/ cuando gen-catalog los liste]",
+  "slots": {
+    "bot_id": "bot-laboral-institucional-bot",
+    "brand_name": "Mi Negocio"
+  },
+  "modules": [
+    "base/next-app-router",
+    "widget/embed-core",
+    "conversation-engine/rag-restricted",
+    "rag/pinecone-retriever",
+    "safety/pii-filter",
+    "safety/iron-muzzle",
+    "safety/safe-fallback",
+    "safety/domain-guardrail",
+    "session/firestore-store",
+    "dashboard/admin-panel",
+    "safety/turnstile"
+  ]
+}

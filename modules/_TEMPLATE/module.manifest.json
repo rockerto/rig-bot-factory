@@ -1,0 +1,22 @@
+{
+  "$schema": "../../docs/module-manifest.schema.json",
+  "name": "nombre-del-modulo",
+  "function": "base | conversation-engine | channel | widget | rag | booking | leads | dashboard | auth | notifications | payments | voice | funnel | doc-pipeline | safety | config | session",
+  "scenario_fit": ["para qué escenarios está pensado este módulo, en una frase cada uno"],
+  "origin": { "repo": "repo de origen", "paths": ["archivos fuente extraídos"] },
+  "runtime": "node | nextjs | python",
+  "mount": "ruta relativa dentro del bot ensamblado donde se copia src/ (ej. lib/chat_modules). Los módulos base omiten mount: son la raíz.",
+  "deps": ["dependencias npm/pip exactas"],
+  "env": [
+    { "key": "NOMBRE_VAR", "required": true, "description": "qué es, dónde se consigue" }
+  ],
+  "slots": {
+    "descripcion": "config que el assembler inyecta: branding, project_id, prompts, límites",
+    "ejemplo_slot": { "type": "string", "required": true }
+  },
+  "provides": ["interfaces que expone: ej. POST /api/chat, sendMessage(to, text)"],
+  "requires": ["interfaces que consume de otros módulos: ej. config-store.get(clientId)"],
+  "compatible_with": ["nombres de módulos con los que se ha verificado el wiring"],
+  "gotchas": ["lessons heredados del repo de origen que siguen aplicando"],
+  "status": "verificado | extraido-sin-probar | stub"
+}

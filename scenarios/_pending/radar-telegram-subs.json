@@ -1,0 +1,15 @@
+{
+  "scenario": "radar-telegram-subs",
+  "description": "Radar Telegram de suscripciones por rubro (funnel gratis). Arquetipo licitabot. [PENDIENTE: módulos aún no extraídos al catálogo — mover a scenarios/ cuando gen-catalog los liste]",
+  "slots": {
+    "bot_id": "radar-telegram-subs-bot",
+    "brand_name": "Mi Negocio"
+  },
+  "modules": [
+    "base/node-serverless",
+    "channel/telegram",
+    "funnel/subscription-cron",
+    "config/rubros",
+    "auth/firebase-admin"
+  ]
+}

@@ -1,0 +1,48 @@
+{
+  "$schema": "../../../docs/module-manifest.schema.json",
+  "name": "auth/firebase-admin",
+  "function": "auth",
+  "scenario_fit": [
+    "cualquier bot del ecosistema RIG que necesite Firestore/Auth server-side (leads, sesiones, config por cliente)"
+  ],
+  "origin": {
+    "repo": "rig-isl-chatbot + Rigbot-licit",
+    "paths": [
+      "apps/api/src/lib/firebase_admin.ts",
+      "src/lib/firebase-admin.js"
+    ]
+  },
+  "runtime": "node",
+  "mount": "modules/auth/firebase-admin",
+  "deps": [
+    "firebase-admin@13.8.0"
+  ],
+  "env": [
+    {
+      "key": "GOOGLE_APPLICATION_CREDENTIALS",
+      "required": false,
+      "description": "Ruta a archivo de credenciales del service account. Alternativa a FIREBASE_SERVICE_ACCOUNT_JSON."
+    },
+    {
+      "key": "FIREBASE_SERVICE_ACCOUNT_JSON",
+      "required": false,
+      "description": "JSON completo del service account como string (para entornos serverless sin filesystem persistente). Alternativa a GOOGLE_APPLICATION_CREDENTIALS."
+    },
+    {
+      "key": "FIREBASE_PROJECT_ID",
+      "required": false,
+      "description": "Project ID de Firebase. Se pasa a initializeApp si está presente."
+    }
+  ],
+  "provides": [
+    "firebase.admin"
+  ],
+  "requires": [],
+  "gotchas": [
+    "firebase-admin 13.8.0, no 14.x (rompe en serverless del ecosistema RIG)",
+    "ignoreUndefinedProperties: true es obligatorio en settings() de Firestore — sin esto, cualquier campo undefined revienta la escritura",
+    "getAdmin()/getFirestore() deben invocarse dentro de handlers, nunca en scope global de otro módulo — evita que bundlers dejen la app parcialmente inicializada",
+    "isConfigured() debe consultarse antes de asumir que Firestore está disponible; getAdmin() lanza recién al primer uso real, nunca en require()"
+  ],
+  "status": "extraido-sin-probar"
+}

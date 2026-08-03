@@ -1,0 +1,62 @@
+{
+  "$schema": "../../../docs/module-manifest.schema.json",
+  "name": "rag/ingestion",
+  "function": "rag",
+  "scenario_fit": [
+    "bot con base de conocimiento propia que necesita cargar/actualizar documentos en Pinecone antes de que rag.retrieve pueda usarlos",
+    "panel admin que sube KB (PDF/texto/markdown) y necesita (re)indexar o borrar el namespace completo de un cliente al offboardearlo"
+  ],
+  "origin": {
+    "repo": "rigbot-job",
+    "paths": [
+      "apps/api/src/lib/ingest/ingestion_service.ts",
+      "apps/api/src/lib/ingest/openai_embedder.ts",
+      "apps/api/src/lib/ingest/pinecone_store.ts",
+      "apps/api/src/lib/ingest/chunker.ts"
+    ]
+  },
+  "runtime": "nextjs",
+  "mount": "modules/rag/ingestion",
+  "deps": [
+    "@pinecone-database/pinecone@4.0.0",
+    "openai@4.70.0"
+  ],
+  "env": [
+    {
+      "key": "PINECONE_API_KEY",
+      "required": true,
+      "description": "API key del proyecto Pinecone. https://app.pinecone.io"
+    },
+    {
+      "key": "PINECONE_INDEX",
+      "required": true,
+      "description": "Nombre del index Pinecone a poblar (debe existir con dimensión 3072, la de text-embedding-3-large)."
+    },
+    {
+      "key": "OPENAI_API_KEY",
+      "required": true,
+      "description": "Habilita OpenAiEmbedder (text-embedding-3-large) para vectorizar chunks. https://platform.openai.com/api-keys"
+    }
+  ],
+  "slots": {
+    "descripcion": "sin slots propios — namespace se pasa siempre por parámetro en cada llamada (nunca por env), es el mecanismo de aislamiento multi-tenant."
+  },
+  "provides": [
+    "rag.ingest"
+  ],
+  "requires": [],
+  "compatible_with": [
+    "rag/pinecone-retriever"
+  ],
+  "gotchas": [
+    "namespace es SIEMPRE un parámetro explícito de ingestChunks/ingestDocument/deleteNamespace, nunca una env var — debe coincidir exactamente con el PINECONE_NAMESPACE que usa rag/pinecone-retriever al leer, o las queries devuelven 0 resultados en silencio.",
+    "A diferencia de rag.retrieve (que degrada a resultado vacío), este módulo LANZA si faltan OPENAI_API_KEY/PINECONE_API_KEY/PINECONE_INDEX o si el upsert final a Pinecone falla — es una escritura explícita, degradar en silencio perdería contenido de la KB del cliente.",
+    "Los ids de chunk sin `id` explícito se derivan de sha256(namespace:sourceId:index:text) — re-ingestar el mismo contenido produce el mismo id y Pinecone lo pisa (upsert), no lo duplica. Es el único mecanismo de dedup; no hay chequeo de unicidad server-side.",
+    "El embed de cada batch de 100 textos se hace en una sola llamada a OpenAI; si esa llamada falla completa (429, red), todo el batch (hasta 100 chunks) se cuenta como `failed` y se sigue con el resto — no aborta el ingest completo. Si necesitás granularidad de fallo por chunk individual, hay que trocear el batch antes de llamar.",
+    "El texto de cada chunk se guarda tal cual en metadata['text'] de Pinecone; pinecone_store lo trunca a 40.000 chars porque Pinecone rechaza metadata >40KB por record — chunks más largos que eso pierden la cola del texto guardado (el embedding sí cubre el texto completo).",
+    "OPENAI_EMBEDDING_DIMENSION queda fija en 3072 (text-embedding-3-large) — no es configurable por env en este módulo; si el index Pinecone se creó con otra dimensión, el upsert falla. Debe matchear la dimensión que usa rag/pinecone-retriever del lado de lectura.",
+    "deleteNamespace() borra TODOS los vectores del namespace (Pinecone deleteAll()) sin confirmación ni soft-delete — es destructivo e irreversible, el caller debe confirmar con el usuario antes de invocarlo.",
+    "ingestDocument sin `chunker` trata el `text` completo como un único chunk — para documentos largos hay que pasar una función chunker (o pre-chunkear aguas arriba); este módulo no incluye un chunker semántico propio, a diferencia del ingestion_service.ts de origen que sí lo trae embebido."
+  ],
+  "status": "extraido-sin-probar"
+}

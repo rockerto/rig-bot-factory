@@ -1,0 +1,20 @@
+{
+  "scenario": "reservas-whatsapp",
+  "assembled_from": [
+    "auth/firebase-admin",
+    "base/node-serverless",
+    "booking/calendar-basic",
+    "channel/whatsapp-cloud",
+    "config/client-config",
+    "conversation-engine/llm-single",
+    "leads/capture-simple",
+    "session/ttl-memory"
+  ],
+  "slots": {
+    "bot_id": "reservas-whatsapp-bot",
+    "brand_name": "Mi Negocio",
+    "system_prompt": "Eres el asistente de reservas del negocio. Ayuda a agendar horas, responde en español de Chile, breve y cordial.",
+    "calendar_id": "primary"
+  },
+  "module_config": {}
+}

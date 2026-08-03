@@ -1,0 +1,16 @@
+{
+  "scenario": "conserjeria-comunidad",
+  "description": "Conserjería de edificio/comunidad: consultas + reserva de amenities. [PENDIENTE: módulos aún no extraídos al catálogo — mover a scenarios/ cuando gen-catalog los liste]",
+  "slots": {
+    "bot_id": "conserjeria-comunidad-bot",
+    "brand_name": "Mi Negocio"
+  },
+  "modules": [
+    "base/node-serverless",
+    "channel/whatsapp-cloud",
+    "conversation-engine/sales-guided",
+    "booking/calendar-basic",
+    "notifications/multichannel",
+    "config/client-config"
+  ]
+}

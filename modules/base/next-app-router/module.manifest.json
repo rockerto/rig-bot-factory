@@ -1,0 +1,55 @@
+{
+  "$schema": "../../../docs/module-manifest.schema.json",
+  "name": "base/next-app-router",
+  "function": "base",
+  "scenario_fit": [
+    "cualquier bot que necesite página pública propia (landing/placeholder) además de la API de chat, servido como app Next.js en Vercel"
+  ],
+  "origin": {
+    "repo": "rigbot-job + rig-funnel",
+    "paths": [
+      "apps/panel/src/app/layout.tsx",
+      "src/app/layout.tsx",
+      "src/app/page.tsx",
+      "src/app/api/chat-sim/route.ts",
+      "tsconfig.json"
+    ]
+  },
+  "runtime": "nextjs",
+  "deps": [
+    "next@16.2.10",
+    "react@19.2.4",
+    "react-dom@19.2.4",
+    "typescript@5.9.3",
+    "@types/node@20.19.43",
+    "@types/react@19.2.17"
+  ],
+  "env": [],
+  "slots": {
+    "descripcion": "bot_id y brand_name los inyecta el assembler en bot.config.json; este base los lee en runtime (layout, page, health, chat) — no requieren rebuild por cliente.",
+    "bot_id": {
+      "type": "string",
+      "required": true,
+      "description": "identificador del bot ensamblado, expuesto en GET /api/health."
+    },
+    "brand_name": {
+      "type": "string",
+      "required": true,
+      "description": "nombre de marca, usado como <title> y en la página placeholder."
+    }
+  },
+  "provides": [
+    "http.api"
+  ],
+  "requires": [],
+  "compatible_with": [],
+  "gotchas": [
+    "src/ se copia TAL CUAL a la raíz del bot ensamblado (copyDir en assemble.mjs) — por eso app/ vive en la raíz (app/layout.tsx, no src/app/layout.tsx), a diferencia de rigbot-job/rig-funnel que anidan bajo src/app/. Es deliberado: mantiene process.cwd() como raíz consistente con la convención modules/<funcion>/<nombre>/src que usan los demás módulos.",
+    "app/api/chat/route.ts SOLO delega a conversation-engine (descubierto por convención en modules/conversation-engine/*/src/index.{ts,js}, primer match alfabético) — a diferencia de base/node-serverless, este base NO encadena config/session/leads; si el bot necesita esa cadena completa, hay que extender route.ts o preferir node-serverless como base.",
+    "el import() de conversation-engine usa una ruta de archivo resuelta en runtime vía fs.readdirSync — Next.js (webpack/turbopack) puede NO trazar ni empaquetar ese archivo en la función serverless de producción porque el argumento de import() no es un string estático. Es la parte más riesgosa de este módulo (aún sin probar contra un `next build` real); si falla en producción, la salida es un 500 'error cargando conversation-engine' explícito, no un crash silencioso.",
+    "el slot system_prompt (snake_case) se mapea a config.systemPrompt (camelCase) antes de llamar reply() — calza con lo que espera conversation-engine/llm-single; si se monta un conversation-engine con otra forma de config, puede no alinear y requerir ajuste.",
+    "next@16.x fue fijado según el estándar vigente del ecosistema RIG (16.2.10, igual a rig-curico-uruguay/sigpa-modernizado) — NO es literalmente lo que usa rig-funnel hoy: su package-lock.json resuelve next a 15.5.20 (rango ^15.5.0). Se documenta la discrepancia porque la instrucción original pedía 'la versión exacta que use rig-funnel' asumiendo 16.x, lo cual no es cierto en ese repo puntual.",
+    "src/ no incluye package.json propio — assemble.mjs genera/mergea el package.json del bot ensamblado en el output combinando los deps declarados en el manifest de cada módulo montado."
+  ],
+  "status": "extraido-sin-probar"
+}

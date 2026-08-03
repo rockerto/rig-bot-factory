@@ -1,0 +1,17 @@
+{
+  "scenario": "reservas-dental",
+  "description": "Reservas clínica dental por WhatsApp con FSM de captura y agenda con lock. [PENDIENTE: módulos aún no extraídos al catálogo — mover a scenarios/ cuando gen-catalog los liste]",
+  "slots": {
+    "bot_id": "reservas-dental-bot",
+    "brand_name": "Mi Negocio"
+  },
+  "modules": [
+    "base/next-app-router",
+    "channel/whatsapp-cloud",
+    "conversation-engine/sales-guided",
+    "booking/anti-double-lock",
+    "leads/capture-statemachine",
+    "config/client-config",
+    "notifications/email-resend"
+  ]
+}

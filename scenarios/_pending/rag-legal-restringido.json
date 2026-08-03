@@ -1,0 +1,21 @@
+{
+  "scenario": "rag-legal-restringido",
+  "description": "Bot hiperrestringido sobre corpus legal con guardrails completos. Arquetipo rigbot-job/isl/gov. [PENDIENTE: módulos aún no extraídos al catálogo — mover a scenarios/ cuando gen-catalog los liste]",
+  "slots": {
+    "bot_id": "rag-legal-restringido-bot",
+    "brand_name": "Mi Negocio"
+  },
+  "modules": [
+    "base/next-app-router",
+    "widget/embed-core",
+    "conversation-engine/rag-restricted",
+    "rag/pinecone-retriever",
+    "safety/pii-filter",
+    "safety/iron-muzzle",
+    "safety/safe-fallback",
+    "safety/domain-guardrail",
+    "session/firestore-store",
+    "auth/whitelist-rbac",
+    "dashboard/admin-panel"
+  ]
+}

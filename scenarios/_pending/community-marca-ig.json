@@ -1,0 +1,15 @@
+{
+  "scenario": "community-marca-ig",
+  "description": "Community manager de marca en Instagram con character-file. [PENDIENTE: módulos aún no extraídos al catálogo — mover a scenarios/ cuando gen-catalog los liste]",
+  "slots": {
+    "bot_id": "community-marca-ig-bot",
+    "brand_name": "Mi Negocio"
+  },
+  "modules": [
+    "base/node-serverless",
+    "conversation-engine/persona-social",
+    "channel/instagram",
+    "config/character",
+    "doc-pipeline/content-ingest"
+  ]
+}

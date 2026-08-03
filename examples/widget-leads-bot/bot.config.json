@@ -1,0 +1,18 @@
+{
+  "scenario": "widget-leads",
+  "assembled_from": [
+    "auth/firebase-admin",
+    "base/node-serverless",
+    "config/client-config",
+    "conversation-engine/llm-single",
+    "leads/capture-simple",
+    "session/ttl-memory",
+    "widget/embed-core"
+  ],
+  "slots": {
+    "bot_id": "widget-leads-bot",
+    "brand_name": "Mi Negocio",
+    "system_prompt": "Eres el asistente virtual del negocio. Responde cordial y breve, en español de Chile."
+  },
+  "module_config": {}
+}

@@ -1,0 +1,1698 @@
+[
+  {
+    "repo": "rigbot-zero",
+    "categoria": "libre-creativo",
+    "canales": [
+      "widget-chat-embebido",
+      "api-rest",
+      "whatsapp-derivation",
+      "email-resend"
+    ],
+    "integraciones": [
+      "openai-gpt-4o-mini",
+      "google-calendar-api",
+      "google-oauth2",
+      "firebase-firestore",
+      "firebase-auth",
+      "resend-email"
+    ],
+    "dashboard": "simple",
+    "modulos_reusables": [
+      {
+        "nombre": "config_manager.js",
+        "funcion": "Gestión de configuración por cliente con merging de defaults y validación de límites de plan (PLAN_ZERO); control de uso mensual",
+        "origen": "lib/chat_modules/config_manager.js",
+        "env_requerido": [
+          "OPENAI_API_KEY"
+        ]
+      },
+      {
+        "nombre": "request_validator.js",
+        "funcion": "Validación y sanitización de requests entrantes; extracción de sessionId, clientId, conversationHistory",
+        "origen": "lib/chat_modules/request_validator.js",
+        "env_requerido": []
+      },
+      {
+        "nombre": "openai_handler.js",
+        "funcion": "Wrapper para OpenAI API chat completions con modelo configurable (gpt-4o-mini default)",
+        "origen": "lib/chat_modules/openai_handler.js",
+        "env_requerido": [
+          "OPENAI_API_KEY"
+        ]
+      },
+      {
+        "nombre": "lead_manager.js",
+        "funcion": "Captura inteligente de leads (nombre, contacto, mensaje) y almacenamiento en Firestore con context de conversación",
+        "origen": "lib/chat_modules/lead_manager.js",
+        "env_requerido": [
+          "GOOGLE_SERVICE_ACCOUNT_CREDENTIALS"
+        ]
+      },
+      {
+        "nombre": "firebase-admin.ts",
+        "funcion": "Inicialización y exposición de instancias Firebase Admin (Firestore, Auth) con manejo robusto de credenciales",
+        "origen": "lib/firebase-admin.ts",
+        "env_requerido": [
+          "GOOGLE_SERVICE_ACCOUNT_CREDENTIALS"
+        ]
+      },
+      {
+        "nombre": "google.js",
+        "funcion": "Cliente reutilizable para Google Calendar API (lectura de disponibilidad y booking de citas)",
+        "origen": "lib/google.js",
+        "env_requerido": [
+          "GOOGLE_SERVICE_ACCOUNT_CREDENTIALS",
+          "GOOGLE_CALENDAR_ID"
+        ]
+      },
+      {
+        "nombre": "rigbotLog.ts",
+        "funcion": "Logging centralizado de mensajes de usuario/bot con sessionId e IP para auditoria y analítica básica",
+        "origen": "lib/rigbotLog.ts",
+        "env_requerido": [
+          "GOOGLE_SERVICE_ACCOUNT_CREDENTIALS"
+        ]
+      },
+      {
+        "nombre": "defaultSystemPromptTemplate.js",
+        "funcion": "Template de prompt del sistema con placeholders para personalizacion (whatsappNumber, pricing, horarios, DAYS_TO_QUERY_CALENDAR)",
+        "origen": "lib/defaultSystemPromptTemplate.js",
+        "env_requerido": []
+      }
+    ],
+    "escenarios_cubiertos": [
+      "Chat conversacional con IA (OpenAI gpt-4o-mini)",
+      "Consulta de disponibilidad en Google Calendar (próximos N días)",
+      "Booking de citas directamente desde conversación",
+      "Lead capture multi-paso (nombre → teléfono/email → mensaje)",
+      "Control de uso mensual con límites por plan (Plan Zero = X mensajes/mes)",
+      "Derivación a WhatsApp para solicitudes complejas o fuera de rango calendario",
+      "Mantenimiento de historial conversacional por sesión",
+      "Carga dinámica de widget embebido con configuración per-cliente",
+      "OAuth2 con Google para acceso a calendario",
+      "Logging de conversaciones en Firestore para auditoría"
+    ],
+    "gotchas": [
+      "Plan Zero tiene límite de mensajes mensual (counter reset automático); devuelve 429 cuando se alcanza",
+      "Google Calendar queries limitadas a MAX_DAYS_FOR_USER_REQUEST días; requiere derivación a WhatsApp para fechas lejanas",
+      "Firebase Admin SDK requiere GOOGLE_SERVICE_ACCOUNT_CREDENTIALS en Vercel (no local serviceAccountKey.json); inicialización falla silenciosamente si falta",
+      "Lead capture tiene máquina de estados compleja (step, declinedInSession, offeredInTurn); importante preservar sessionState entre turns",
+      "Widget loader usa NEXT_PUBLIC_RIGBOT_ZERO_URL para resolver rigbot-widget-core.js; URL debe ser absoluta y pública",
+      "Secret colors feature requiere validación explícita en config_manager (_secretColorsEnabled flag)",
+      "Conversación history se reconstruye desde sessionState entrante; no hay persistencia automática per-default",
+      "OpenAI function_call con getAvailableAppointments en message.js usa modelo gpt-4-1106-preview (diferente de chat.js)",
+      "Email notifications (Resend) en dependencias pero no integradas en flujo mostrado",
+      "WhatsApp es canal de derivation, no directo; toda comunicación pasa por widget o API"
+    ],
+    "motor_rag": "ninguno",
+    "linaje": "rigbot-1 (SAC apunta a rigbot-1); rigbot-zero es versión minimal con widget + dashboard simple + secret colors feature; hereda arquitectura de chat_modules modularizado de rigbot-1"
+  },
+  {
+    "repo": "rigbot-gov (~/Downloads/rigbot-gov)",
+    "categoria": "gov-legal",
+    "canales": [
+      "WhatsApp",
+      "Chat Widget",
+      "Google Calendar"
+    ],
+    "integraciones": [
+      "OpenAI (gpt-4o-mini)",
+      "Firebase (Auth + Firestore)",
+      "Google Calendar API",
+      "Pinecone (Vector DB)",
+      "MercadoPago",
+      "Cheerio (Web Scraping)"
+    ],
+    "dashboard": "simple",
+    "modulos_reusables": [
+      {
+        "nombre": "chatProcessor",
+        "funcion": "Orquesta el flujo de procesamiento de mensajes: sanitización PII, lead capture inteligente, routing a OpenAI, logging de seguridad",
+        "origen": "backend/lib/services/chat-processor.ts",
+        "env_requerido": [
+          "OPENAI_API_KEY",
+          "PINECONE_API_KEY",
+          "FIREBASE_ADMIN_SDK"
+        ]
+      },
+      {
+        "nombre": "openai_handler",
+        "funcion": "Interfaz directa a OpenAI para generación de respuestas, gestión de conversationHistory y modelo gpt-4o-mini",
+        "origen": "backend/lib/chat_modules/openai_handler.js",
+        "env_requerido": [
+          "OPENAI_API_KEY"
+        ]
+      },
+      {
+        "nombre": "config_manager",
+        "funcion": "Gestión de configuración por cliente (plan, límites de mensajes, reset de ciclos mensuales)",
+        "origen": "backend/lib/chat_modules/config_manager.js",
+        "env_requerido": [
+          "FIRESTORE_DB"
+        ]
+      },
+      {
+        "nombre": "request_validator",
+        "funcion": "Validación de requests entrantes, auditoría de prompt injection, extracción de datos del request",
+        "origen": "backend/lib/chat_modules/request_validator.js",
+        "env_requerido": [
+          "FIRESTORE_DB"
+        ]
+      },
+      {
+        "nombre": "security_logger",
+        "funcion": "Logging proactivo de eventos de seguridad (PII violations, prompt injection attempts), cumplimiento ANCI-Chile-21.663",
+        "origen": "backend/lib/security_logger.ts",
+        "env_requerido": [
+          "FIRESTORE_DB"
+        ]
+      },
+      {
+        "nombre": "vectorService",
+        "funcion": "Consultas RAG contra Pinecone con TopK=15, aislamiento por namespaces por institución, safe fallback en fallo",
+        "origen": "backend/lib/services/vector-service.ts",
+        "env_requerido": [
+          "PINECONE_API_KEY",
+          "PINECONE_INDEX_NAME"
+        ]
+      },
+      {
+        "nombre": "backup-service",
+        "funcion": "Respaldo versionado de conversaciones filtradas para reconstrucción en desastres DB",
+        "origen": "backend/lib/services/backup-service.ts",
+        "env_requerido": [
+          "FIRESTORE_DB",
+          "BACKUP_STORAGE"
+        ]
+      },
+      {
+        "nombre": "UserContext",
+        "funcion": "Proveedor de contexto React con gestión de autenticación Firebase, roles (SuperUser/Editor/Lector), datos públicos y privados de cliente",
+        "origen": "frontend/src/context/UserContext.tsx",
+        "env_requerido": [
+          "FIREBASE_CONFIG",
+          "FIRESTORE_DB"
+        ]
+      }
+    ],
+    "escenarios_cubiertos": [
+      "Consulta de disponibilidad en Google Calendar con parsing de horarios",
+      "Captura inteligente de leads (nombre, teléfono, email) con NLP en vuelo",
+      "Generación de respuestas asistidas por RAG (Pinecone, TopK=15, saturación para factualidad)",
+      "Sanitización proactiva de PII (RUT, email, teléfono chilenos) antes de LLM",
+      "Control humano absoluto (Iron Muzzle): bloqueo server-side de IA vía Firestore",
+      "Derivación a WhatsApp sin control del widget (servidor decide)",
+      "Auditoría completa con logging dual (sessions + rigbot_logs) para compliance gubernamental",
+      "Gestión de límites por plan (free/rig-pro/rig-alpha/rig-legend) con reseteo mensual automático",
+      "Fallback de emergencia: si Firestore cae, continúa con config mínima (client es demo-client)",
+      "Respaldo versionado de conversaciones para reconstrucción post-desastre"
+    ],
+    "motor_rag": "Pinecone con TopK=15 (saturación para minimizar alucinaciones), aislamiento por namespaces por institución/subsecretaría, inyección de \"Respuesta No Oficial\" en fallo de vector DB, schema-driven retrieval para datos estructurados (trámites, resoluciones, manuales de conducta ciudadana)",
+    "gotchas": [
+      "Iron Muzzle (Bozal de Hierro): IA se bloquea instantáneamente si human_takeover=true en Firestore, incluso si widget intenta override",
+      "Sanitización PII en vuelo: RUT, email, teléfono chilenos se censuran ANTES de ir a OpenAI; cada intento dispara SecurityEvent de severidad media/alta",
+      "Zero-Trust architecture: toda autoridad es server-side; widget es cliente pasivo, no puede cambiar human_takeover",
+      "Fallback sin Firestore: si validación falla, sistema crea cliente 'demo-client' con config mínima para no bloquearse",
+      "Lead capture intercalado con conversación: solicita nombre en turno 2+, contact en turno 3+; declina si usuario dice 'no'",
+      "Backend muzzle silencia IA: no devuelve respuesta OpenAI si isHumanTakeoverActive, retorna solo 'IA pausada: agente humano atendiendo'",
+      "Mensajes VIP: clientes en VIP_CLIENT_IDS bypass límites mensuales (para instituciones en contingencia)",
+      "Validación de UID de cliente: mismatch entre claims y request puede hacer que se maneje como 'demo-client'",
+      "Prompt injection audit: cada mensaje se valida contra patrones de inyección; falso positivo puede bloquear consultas legítimas"
+    ],
+    "linaje": "Evolución desde rigbot original (quiropráctico) → rigbot-gov (sector gubernamental chileno). Transición de arquitectura: de Google Legacy Auth → Firebase Email/Password (adiós Google OAuth). Énfasis en soberanía tecnológica: Vendor Agnostic, deployable en nubes privadas, cumplimiento ANCI-Chile-21.663, auditoría completa, zero-trust security model."
+  },
+  {
+    "canales": [
+      "web",
+      "whatsapp"
+    ],
+    "categoria": "atencion-cliente",
+    "dashboard": "simple",
+    "escenarios_cubiertos": [
+      "Consultas generales con respuesta LLM (Deepseek)",
+      "Búsqueda de disponibilidad de citas por fecha/hora específica",
+      "Captura inteligente de leads (nombre, teléfono, email, mensaje)",
+      "Derivación a WhatsApp para confirmación de citas",
+      "Información de precios, dirección y horarios",
+      "Soporte multi-cliente con configuraciones independientes",
+      "Autenticación de cliente por clientId",
+      "Persistencia de historial de conversación (máximo 10 mensajes recientes)"
+    ],
+    "gotchas": [
+      "API keys expuestas en .env.local (riesgo de seguridad)",
+      "Cliente de prueba 'deepseek-test-001' tiene acceso privilegiado al calendario por defecto",
+      "Refresh automático de tokens de Google Calendar desconecta el servicio si falla",
+      "Captura de leads solo se ofrece en primeros 2 turnos de conversación",
+      "Límite de 7 días (configurable) para consultas de disponibilidad de calendario",
+      "Historial de conversación limitado a últimas 10 mensajes",
+      "Sin soporte para RAG o fuentes de conocimiento externas (solo LLM + contexto)"
+    ],
+    "integraciones": [
+      "Deepseek API (LLM)",
+      "Google Calendar API (disponibilidad de citas)",
+      "Firebase Firestore (config, leads, historial)",
+      "Google OAuth2 (autenticación de calendario)",
+      "Resend Email (notificaciones de leads)"
+    ],
+    "linaje": "RigBot (versión OpenAI) migrada a rigbot-deepseek (versión experimental con Deepseek como LLM principal)",
+    "modulos_reusables": [
+      {
+        "nombre": "deepseek_handler",
+        "funcion": "Integración con Deepseek API para respuestas LLM con contexto de cliente (nombre, precios, dirección, horario, WhatsApp)",
+        "origen": "lib/chat_modules/deepseek_handler.js",
+        "env_requerido": [
+          "DEEPSEEK_API_KEY"
+        ]
+      },
+      {
+        "nombre": "config_manager",
+        "funcion": "Gestor centralizado de configuración multi-cliente desde Firestore con fallbacks a defaults",
+        "origen": "lib/chat_modules/config_manager.js",
+        "env_requerido": [
+          "RIGBOT_PROMPT",
+          "RIGBOT_DEFAULT_WSP"
+        ]
+      },
+      {
+        "nombre": "calendar_client_provider",
+        "funcion": "Proveedor abstracto de cliente Google Calendar con refresh automático de tokens y soporte multi-cliente",
+        "origen": "lib/chat_modules/calendar_client_provider.js",
+        "env_requerido": [
+          "GOOGLE_CLIENT_ID",
+          "GOOGLE_CLIENT_SECRET",
+          "GOOGLE_REDIRECT_URI"
+        ]
+      },
+      {
+        "nombre": "lead_manager",
+        "funcion": "Captura, validación y persistencia de leads en Firestore con notificación por email",
+        "origen": "lib/chat_modules/lead_manager.js",
+        "env_requerido": []
+      },
+      {
+        "nombre": "date_time_parser",
+        "funcion": "Parser inteligente de consultas de fecha/hora en español (hoy, mañana, próximo lunes, fechas específicas)",
+        "origen": "lib/chat_modules/date_time_parser.js",
+        "env_requerido": []
+      },
+      {
+        "nombre": "slot_availability_calculator",
+        "funcion": "Cálculo de slots disponibles en Google Calendar filtrando ocupados y generando recomendaciones",
+        "origen": "lib/chat_modules/slot_availability_calculator.js",
+        "env_requerido": []
+      },
+      {
+        "nombre": "request_validator",
+        "funcion": "Validación de requests, autenticación por clientId, extracción de contexto de sesión",
+        "origen": "lib/chat_modules/request_validator.js",
+        "env_requerido": []
+      },
+      {
+        "nombre": "response_builder",
+        "funcion": "Constructor de respuestas textuales de disponibilidad con formato amigable y sugerencias",
+        "origen": "lib/chat_modules/response_builder.js",
+        "env_requerido": []
+      }
+    ],
+    "motor_rag": "Sin RAG. Utiliza únicamente Deepseek como LLM + Google Calendar + configuración de cliente como contexto estático",
+    "repo": "rigbot-deepseek"
+  },
+  {
+    "repo": "rigbot-licit",
+    "categoria": "funnel",
+    "canales": [
+      "web-dashboard",
+      "telegram-bot",
+      "mercadopublico-api"
+    ],
+    "integraciones": [
+      "firebase-auth",
+      "firestore",
+      "telegram-bot-api",
+      "chilecompra-mercadopublico",
+      "openai-gpt4o-mini",
+      "openai-embeddings-3-small",
+      "pinecone",
+      "anthropic-sdk",
+      "vercel-blob-storage",
+      "ocr-space"
+    ],
+    "dashboard": "complejo",
+    "modulos_reusables": [
+      {
+        "nombre": "analyzer.procesarLicitacionesUsuario",
+        "funcion": "Orquestador del pipeline completo: fetch de licitaciones diarias del ChileCompra → filtro IA por keywords → ranking semántico → análisis profundo → indexación vectorial en Pinecone",
+        "origen": "src/lib/analyzer.js",
+        "env_requerido": [
+          "CHILECOMPRA_TICKET_SHARED",
+          "ANTHROPIC_API_KEY",
+          "OPENAI_API_KEY",
+          "PINECONE_API_KEY"
+        ]
+      },
+      {
+        "nombre": "telegram.sendDailySummary / sendMessage",
+        "funcion": "Cliente wrapper para Telegram Bot API; envía notificaciones diarias, mensajes de error, y respuestas a comandos",
+        "origen": "src/lib/telegram.js",
+        "env_requerido": [
+          "TELEGRAM_BOT_TOKEN",
+          "TELEGRAM_WEBHOOK_SECRET"
+        ]
+      },
+      {
+        "nombre": "pinecone.upsertChunks",
+        "funcion": "Indexa fragmentos de texto PDF en Pinecone para búsqueda vectorial RAG",
+        "origen": "src/lib/pinecone.js",
+        "env_requerido": [
+          "PINECONE_API_KEY",
+          "PINECONE_INDEX_NAME"
+        ]
+      },
+      {
+        "nombre": "chunker.chunkText",
+        "funcion": "Segmenta documentos PDF en chunks para indexación vectorial",
+        "origen": "src/lib/chunker.js",
+        "env_requerido": []
+      },
+      {
+        "nombre": "postulacion-engine (generarDocumentoPostulacion)",
+        "funcion": "Motor que genera documentos de postulación automáticos (guía, oferta técnica, carta de presentación) basado en perfil usuario + análisis licitación",
+        "origen": "src/lib/postulacion-engine.js",
+        "env_requerido": [
+          "ANTHROPIC_API_KEY",
+          "OPENAI_API_KEY"
+        ]
+      },
+      {
+        "nombre": "rag-query.queryLicitacion",
+        "funcion": "Implementa RAG (Retrieval-Augmented Generation): busca chunks relevantes en Pinecone + genera respuesta contextual con Claude/OpenAI",
+        "origen": "src/lib/rag-query.js",
+        "env_requerido": [
+          "PINECONE_API_KEY",
+          "OPENAI_API_KEY",
+          "ANTHROPIC_API_KEY"
+        ]
+      },
+      {
+        "nombre": "firebase-admin.initAdmin / adminDb",
+        "funcion": "Inicializa Firebase Admin SDK; proporciona acceso transaccional a Firestore para dedup y sincronización",
+        "origen": "src/lib/firebase-admin.js",
+        "env_requerido": [
+          "FIREBASE_ADMIN_SDK_KEY (o GOOGLE_APPLICATION_CREDENTIALS)"
+        ]
+      },
+      {
+        "nombre": "plan-limits (planVigente, incrementarQuota)",
+        "funcion": "Gestión de cuotas por plan (trial: 5 análisis/mes; pro: ilimitado); decodifica y aplica límites de feature",
+        "origen": "src/lib/plan-limits.js",
+        "env_requerido": []
+      }
+    ],
+    "escenarios_cubiertos": [
+      "Onboarding conversacional Prometeo que genera perfil de proveedor y system prompt personalizado",
+      "Monitoreo diario de licitaciones (fetch ChileCompra, filtro IA multi-capa: keywords→ruido→ranking semántico→análisis)",
+      "Análisis profundo de bases con scoring de fit (fitScore 0-100) y recomendación (postular/evaluar/descartar)",
+      "Indexación automática de PDFs en Pinecone con chunking y embeddings OpenAI",
+      "Chat RAG sobre bases de licitación con contexto personalizado (solo plan Pro)",
+      "Notificaciones Telegram diarias con resúmenes (o alertas de radar inactivo si sin keywords)",
+      "Comandos Telegram: /start, /status, /test, /stop, /help, /vincular, /resumen {código}, /postular {código}",
+      "Vinculación Telegram con código de un solo uso (atomic linking, 1 chatId → 1 cuenta)",
+      "Generación automática de documentos postulación: guía formal, oferta técnica, carta de presentación",
+      "Gestión de planes con límites: Free (5 análisis/mes, 3 keywords) vs Pro (ilimitado + chat + docs)",
+      "Reset mensual de cuotas y tracking de uso",
+      "Almacenamiento de historial chat y análisis con timestamp server-side"
+    ],
+    "gotchas": [
+      "Timeout por usuario de 10 minutos en cron, pero Vercel Pro tiene máximo 800s (13.3 min) — usuarios con >400 licitaciones pueden agotar el timeout de la función",
+      "Usuarios trial/free comparten un único ChileCompra API ticket; bajo carga simultánea pueden saturar la API y fallar",
+      "Dedup global transaccional (cron_state.doc) previene reintento paralelo, pero requiere manejo cuidadoso de FieldValue.serverTimestamp()",
+      "Vinculación Telegram es atómica: un chatId no puede apuntar a múltiples cuentas; se desvinculan automáticamente otras si duplican",
+      "Sistema de credits/cuotas acoplado a plan_limits; no hay fallback si la lógica de reset falla (analysisReset.toDate() puede lanzar si es null)",
+      "RAG requiere que systemPrompt esté en user_profile; si no existe, cae a null sin warning",
+      "OCR Space es API externa sin timeout visible; fallos en OCR no retintentan automáticamente",
+      "Notificaciones Telegram son best-effort: si telegram.js no carga, cron continúa sin notificar (log warn pero no error)",
+      "PDF parsing depende de mammoth (docx) + pdf-parse, pero chunking strategy no visible (posible agrupamiento subóptimo)",
+      "Webhook Telegram requiere TELEGRAM_WEBHOOK_SECRET header; fail-closed (rechaza sin secret), pero errores persistentes pueden dejar cliente en 'Procesando...' indefinido"
+    ],
+    "motor_rag": "OpenAI text-embedding-3-small (embeddings) + Pinecone (vector DB) + Claude/OpenAI gpt-4o-mini (generation con contexto personalizado de systemPrompt + analysisContext)"
+  },
+  {
+    "repo": "rigbot-2.5",
+    "categoria": "crm",
+    "canales": [
+      "whatsapp-cloud-api",
+      "web-widget"
+    ],
+    "integraciones": [
+      "openai-gpt4o",
+      "google-calendar-oauth2",
+      "firebase-firestore",
+      "firebase-auth",
+      "mercadopago",
+      "resend-email",
+      "meta-conversion-api"
+    ],
+    "dashboard": "simple",
+    "modulos_reusables": [
+      {
+        "nombre": "calendar_client_provider",
+        "funcion": "Instantiate OAuth2 client for Google Calendar API access",
+        "origen": "packages/calendar/calendar_client_provider.js",
+        "env_requerido": [
+          "GOOGLE_OAUTH_CLIENT_ID",
+          "GOOGLE_OAUTH_CLIENT_SECRET",
+          "GOOGLE_OAUTH_REDIRECT_URI"
+        ]
+      },
+      {
+        "nombre": "calendar_writer",
+        "funcion": "Create/update events in Google Calendar",
+        "origen": "packages/calendar/calendar_writer.js",
+        "env_requerido": [
+          "GOOGLE_SERVICE_ACCOUNT_EMAIL",
+          "GOOGLE_SERVICE_ACCOUNT_PRIVATE_KEY"
+        ]
+      },
+      {
+        "nombre": "date_time_parser",
+        "funcion": "Parse natural language date queries in Spanish (e.g. 'próximo jueves')",
+        "origen": "packages/calendar/date_time_parser.js",
+        "env_requerido": [
+          "DEFAULT_TIMEZONE"
+        ]
+      },
+      {
+        "nombre": "slot_availability_calculator",
+        "funcion": "Calculate free appointment slots from busy blocks and working hours",
+        "origen": "packages/calendar/slot_availability_calculator.js",
+        "env_requerido": [
+          "DEFAULT_WORKING_HOURS_START",
+          "DEFAULT_WORKING_HOURS_END",
+          "DEFAULT_SLOT_DURATION_MINUTES",
+          "DEFAULT_TIMEZONE"
+        ]
+      },
+      {
+        "nombre": "config_manager",
+        "funcion": "Load effective client/bot configuration from Firestore + env defaults",
+        "origen": "apps/api/lib/chat_modules/config_manager.js",
+        "env_requerido": [
+          "PLAN_LIMIT_PRO",
+          "PLAN_LIMIT_ALPHA",
+          "PLAN_LIMIT_LEGEND"
+        ]
+      },
+      {
+        "nombre": "conversational_engine",
+        "funcion": "Process LLM conversation turns, detect intents (party size, rush, payment, empathy)",
+        "origen": "apps/api/lib/chat_modules/conversational_engine.js",
+        "env_requerido": [
+          "OPENAI_API_KEY",
+          "OPENAI_MODEL",
+          "OPENAI_MAX_TOKENS"
+        ]
+      },
+      {
+        "nombre": "lead_manager",
+        "funcion": "Persist leads to Firestore, send notification emails, track confirmations",
+        "origen": "apps/api/lib/chat_modules/lead_manager.js",
+        "env_requerido": [
+          "RESEND_API_KEY",
+          "EMAIL_FROM"
+        ]
+      },
+      {
+        "nombre": "token_manager",
+        "funcion": "Centralized OAuth2 token refresh and storage",
+        "origen": "apps/api/lib/google/token_manager.js",
+        "env_requerido": []
+      },
+      {
+        "nombre": "empathy_tracker",
+        "funcion": "Track and adjust empathy level per phone number",
+        "origen": "apps/api/lib/empathy.js",
+        "env_requerido": []
+      },
+      {
+        "nombre": "promo_manager",
+        "funcion": "Manage promo code validation and redemption",
+        "origen": "apps/api/lib/promo.js",
+        "env_requerido": []
+      },
+      {
+        "nombre": "appointment_cancellation",
+        "funcion": "Find and cancel appointments from Google Calendar",
+        "origen": "apps/api/lib/chat_modules/cancellation.js",
+        "env_requerido": []
+      },
+      {
+        "nombre": "meta_capi_tracker",
+        "funcion": "Send conversion events to Meta Conversion API for tracking",
+        "origen": "apps/api/lib/meta_capi.js",
+        "env_requerido": []
+      }
+    ],
+    "escenarios_cubiertos": [
+      "lead-capture-whatsapp",
+      "appointment-scheduling-google-calendar",
+      "appointment-confirmation-email",
+      "appointment-cancellation",
+      "promo-code-redemption",
+      "review-request-workflow",
+      "multi-tenant-per-client",
+      "session-persistence-firestore",
+      "empathy-level-tracking",
+      "cold-lead-recontact",
+      "lead-profile-history",
+      "payment-link-mercadopago",
+      "web-widget-chat",
+      "bot-configuration-per-client",
+      "multi-language-spanish"
+    ],
+    "motor_rag": "none - conversational_engine with Firestore memory (30min TTL session history)",
+    "gotchas": [
+      "WhatsApp session TTL 30min in Firestore prevents cold start memory loss on Vercel",
+      "Raw body parsing disabled for Meta X-Hub-Signature-256 verification (manual readRawBody)",
+      "Timezone critical - DEFAULT_TIMEZONE=America/Santiago required for date parsing",
+      "Token refresh centralized in token_manager to prevent duplication",
+      "Multi-tenant: bot-specific config lookup in clients/{clientId}/bots/{botId}",
+      "Public/Private data split in Firestore (public in clients/{uid}, private in clients/{uid}/private/user_data)",
+      "Session cookies required to prevent Firebase auth token exposure to client"
+    ]
+  },
+  {
+    "repo": "rigbot-class",
+    "categoria": "rag",
+    "canales": [
+      "Web (PWA)",
+      "WhatsApp (Twilio)",
+      "FCM (Push Notifications)",
+      "Offline (IndexedDB)"
+    ],
+    "integraciones": [
+      "Firebase/Firestore",
+      "Pinecone",
+      "OpenAI GPT-4o",
+      "OpenAI text-embedding-3-small",
+      "Twilio",
+      "jsPDF/AutoTable",
+      "XLSX"
+    ],
+    "dashboard": "complejo",
+    "motor_rag": "Pinecone con namespaces multi-tipo (curricular MINEDUC + institucional PME/PEI), embeddings OpenAI text-embedding-3-small, recuperación top-K=15, 208 OAs y 415 vectores indexados",
+    "modulos_reusables": [
+      {
+        "nombre": "rigbot-tutor",
+        "funcion": "Tutor socrático para evaluaciones con RAG. Método socrático iterativo, feedback adaptivo, detección automática de comprensión real en estudiante",
+        "origen": "src/lib/education/rigbot-tutor.ts",
+        "env_requerido": [
+          "OPENAI_API_KEY",
+          "PINECONE_API_KEY",
+          "PINECONE_HOST",
+          "PINECONE_INDEX"
+        ]
+      },
+      {
+        "nombre": "queryRAG / queryRAGCompleto",
+        "funcion": "Recuperar fragmentos de bases curriculares MINEDUC + documentos institucionales. Soporta filtros por asignatura/nivel, top-K configurable",
+        "origen": "src/lib/pinecone/client.ts",
+        "env_requerido": [
+          "OPENAI_API_KEY",
+          "PINECONE_API_KEY",
+          "PINECONE_INDEX",
+          "PINECONE_HOST"
+        ]
+      },
+      {
+        "nombre": "Generador de Planificaciones",
+        "funcion": "Genera planes de unidad pedagógicos desde OAs, conectando con PME y PEI del colegio. Output JSON validado",
+        "origen": "src/app/api/planificaciones/generar/route.ts",
+        "env_requerido": [
+          "OPENAI_API_KEY",
+          "PINECONE_API_KEY",
+          "PINECONE_INDEX"
+        ]
+      },
+      {
+        "nombre": "Offline Queue Manager",
+        "funcion": "Sincronización background de operaciones (asistencia, notas, anotaciones) sin conexión. IndexedDB + Service Worker + Background Sync",
+        "origen": "src/lib/offline/db.ts, src/hooks/useOffline.ts",
+        "env_requerido": []
+      },
+      {
+        "nombre": "Control de Permisos por Rol",
+        "funcion": "Matriz granular de acceso (lectura/escritura/sin acceso) para 9 roles en 15 módulos académicos. Middleware + Hook",
+        "origen": "src/lib/education/permisos.ts, src/middleware.ts",
+        "env_requerido": []
+      },
+      {
+        "nombre": "Generador de Ítems de Evaluación",
+        "funcion": "Crear ítems de prueba con IA (multiple choice, desarrollo). Banco de preguntas acumulativo con RAG",
+        "origen": "src/app/api/evaluaciones/generar-items/route.ts",
+        "env_requerido": [
+          "OPENAI_API_KEY",
+          "PINECONE_API_KEY"
+        ]
+      },
+      {
+        "nombre": "Certificados PDF on-demand",
+        "funcion": "Genera certificados (alumno regular, concentración notas) con número correlativo. Firma digital del director",
+        "origen": "src/app/api/certificados/route.ts",
+        "env_requerido": []
+      },
+      {
+        "nombre": "Notificaciones Multicanal",
+        "funcion": "Envía alertas por FCM y WhatsApp cuando eventos críticos (anotación negativa, baja asistencia, repitencia)",
+        "origen": "src/lib/whatsapp/, src/lib/notifications/",
+        "env_requerido": [
+          "TWILIO_ACCOUNT_SID",
+          "TWILIO_AUTH_TOKEN",
+          "FCM_API_KEY"
+        ]
+      }
+    ],
+    "escenarios_cubiertos": [
+      "Gestión académica: notas y evaluaciones con IA",
+      "Planificación pedagógica desde Bases Curriculares",
+      "Matrícula: ficha completa del estudiante",
+      "Libro de clases digital: anotaciones conductuales",
+      "Asistencia: registro online/offline con alertas",
+      "Horarios: grilla visual drag-and-drop",
+      "Certificados: alumno regular y concentración de notas",
+      "Exportación: Excel de notas, asistencia, informes PDF",
+      "Evaluaciones SIMCE/PAES: generación de ensayos con IA",
+      "PIE: seguimiento de alumnos con apoyo especial",
+      "Orientación: fichas familiares y derivaciones",
+      "Convivencia: anotaciones conductuales y resumen periódico",
+      "Alertas de repitencia automáticas",
+      "Funcionamiento offline con sincronización background",
+      "Portal de apoderados: consulta y solicitudes"
+    ],
+    "gotchas": [
+      "Firestore read limits pueden alcanzarse con 915 alumnos - implementar cache agresivo",
+      "Conflictos offline: última escritura gana - usar timestamps para resolución",
+      "Formato de certificados debe coincidir exactamente con oficial del colegio",
+      "Rate limits OpenAI en generación masiva de ensayos - usar queue con retry",
+      "Migración de datos históricos desde Lirmi requiere script ETL",
+      "Performance con 915 alumnos - requiere paginación y lazy load",
+      "Compliance GDPR/Ley 19.628: encriptación de datos de menores, audit log",
+      "Next.js 16 tiene breaking changes - leer docs antes de escribir código",
+      "Dependencia Pinecone - necesita fallback si cae",
+      "Notificaciones WhatsApp con Twilio en modo sandbox inicialmente"
+    ]
+  },
+  {
+    "repo": "Rigbot-voice",
+    "categoria": "voz",
+    "canales": [
+      "Voz (micrófono)",
+      "WebSocket (dashboard real-time)",
+      "API REST (FastAPI)"
+    ],
+    "integraciones": [
+      "Ollama (semantic engine)",
+      "Whisper (transcripción)",
+      "pyttsx3 (TTS)",
+      "macOS AppleScript",
+      "SpeechRecognition",
+      "FastAPI/Uvicorn"
+    ],
+    "dashboard": "simple",
+    "modulos_reusables": [
+      {
+        "nombre": "VoiceEngine",
+        "funcion": "Captura de audio y transcripción Whisper a texto español con scores de confianza",
+        "origen": "backend/voice_engine.py",
+        "env_requerido": [
+          "WHISPER_MODEL_PATH",
+          "SpeechRecognition",
+          "PyAudio"
+        ]
+      },
+      {
+        "nombre": "SemanticEngine",
+        "funcion": "Conversión de lenguaje natural español a JSON de comandos (OPEN_APP, TYPE_TEXT, PRESS_KEY, CLICK, SCROLL, CLARIFY)",
+        "origen": "backend/semantic_engine.py",
+        "env_requerido": [
+          "OLLAMA_BASE_URL=http://localhost:11434",
+          "OLLAMA_MODEL=llama3.2:1b"
+        ]
+      },
+      {
+        "nombre": "SystemController",
+        "funcion": "Ejecución de acciones en OS (macOS AppleScript, Windows UIA, Linux xdotool)",
+        "origen": "backend/system_controller.py",
+        "env_requerido": [
+          "Platform-specific (osascript, pyautogui, xdotool)"
+        ]
+      },
+      {
+        "nombre": "BridgeCore",
+        "funcion": "Orquestador principal del ciclo listen→understand→execute; manejo de status y TTS",
+        "origen": "backend/bridge_core.py",
+        "env_requerido": [
+          "pyttsx3",
+          "FastAPI_URL=http://localhost:8000"
+        ]
+      }
+    ],
+    "escenarios_cubiertos": [
+      "Abrir aplicaciones (mapeo de alias: notas, safari, editor de texto)",
+      "Escritura por voz (type_text)",
+      "Pulsación de teclas (enter, tab, command, etc.)",
+      "Clicks en elementos UI",
+      "Scroll bidireccional",
+      "Manejo de ambigüedad (acción CLARIFY)",
+      "Transcripción con confidence threshold (0.6)",
+      "Feedback auditivo en español"
+    ],
+    "gotchas": [
+      "Ollama debe ejecutarse en terminal: 'ollama serve' antes de iniciar bridge",
+      "Modelos Whisper se descargan bajo demanda en ~/.cache si no existen localmente",
+      "Timeout hard-coded de 60s en Ollama (Intel Mac stability)",
+      "Necesita permisos de micrófono en macOS: System Settings > Privacy & Security",
+      "TTS requiere voces españolas instaladas (fallback a inglés si no existen Monica/Paulina)",
+      "Fase 1: optimizado solo para Intel macOS; stubs para Windows/Linux sin testing",
+      "Bypass de LLM para comandos frecuentes reduce CPU pero limita semántica",
+      "Confianza en transcripción ajustada a 0.6 para sensibilidad en español"
+    ]
+  },
+  {
+    "repo": "~/Downloads/licitabot",
+    "categoria": "funnel",
+    "canales": [
+      "telegram"
+    ],
+    "integraciones": [
+      "Telegram Bot API",
+      "ChileCompra API (licitaciones públicas)",
+      "Firebase Firestore",
+      "Vercel Cron"
+    ],
+    "dashboard": "ninguno",
+    "modulos_reusables": [
+      {
+        "nombre": "firebase.js",
+        "funcion": "Inicialización de Firebase Admin SDK y wrapper de acceso a Firestore para gestionar suscriptores",
+        "origen": "lib/firebase.js",
+        "env_requerido": [
+          "FIREBASE_PROJECT_ID",
+          "FIREBASE_CLIENT_EMAIL",
+          "FIREBASE_PRIVATE_KEY"
+        ]
+      },
+      {
+        "nombre": "telegram.js",
+        "funcion": "Wrapper de Telegram Bot API: sendMessage con fallback plano, answerCallbackQuery, editMessageReplyMarkup, escape HTML seguro",
+        "origen": "lib/telegram.js",
+        "env_requerido": [
+          "TELEGRAM_TOKEN"
+        ]
+      },
+      {
+        "nombre": "categorias.js",
+        "funcion": "Definición de 8 rubros predefinidos (Tecnología, Construcción, Suministros, Alimentación, Aseo, Transporte, Salud, Capacitación), límites de keywords, URLs de upsell y copy",
+        "origen": "lib/categorias.js",
+        "env_requerido": []
+      }
+    ],
+    "escenarios_cubiertos": [
+      "Suscripción inicial con selección de rubros predefinidos (8 categorías)",
+      "Adición de keywords personalizadas (máx 5 en versión gratuita)",
+      "Reporte diario automático (~8 AM Chile) con licitaciones del día anterior filtradas por rubros/keywords",
+      "Pausa y reanudación de suscripción (/start, /stop)",
+      "Visualización de configuración actual (/estado)",
+      "Auto-pausa si usuario bloquea al bot (HTTP 403)",
+      "Upsell automático cada 30 días al producto pagado Rigbot-Licit",
+      "Dry-run de cron (?dry=1) para smoke test sin enviar mensajes",
+      "Notificación de errores técnicos al admin si falla consulta a ChileCompra"
+    ],
+    "gotchas": [
+      "API de ChileCompra inestable: timeout 25s + reintentos con backoff exponencial (2s, 4s)",
+      "CRÍTICO: Cron debe consultar AYER (día completo en hora Chile), no hoy — consultando 'hoy' a 8 AM devuelve casi nada",
+      "Nombres de licitaciones contienen *, _, [, ] que rompen HTML parsing — requiere escape riguroso",
+      "Usuario bloquea bot (403) → auto-pausa en Firestore para evitar requests eternos",
+      "Timezone: calcular fecha en America/Santiago antes de restar 1 día",
+      "Anuncios inline cada 3 licitaciones, pero NO tras la última del bloque",
+      "Max 4000 caracteres por mensaje: chunking automático",
+      "First-match: licitación se asigna al primer grupo que calza (custom keywords > rubros), no se duplica"
+    ],
+    "motor_rag": "Keyword-based matching (no RAG generativo) — búsqueda literal en nombre + descripción + organismo de cada licitación",
+    "linaje": "Funnel gratuito de Rigbot-Licit. Comparte proyecto Firebase (rigbot-licit) y base de suscriptores. Objetivo: convertir usuarios del radar (LicitaBot gratis) al análisis + redacción de postulaciones (Rigbot-Licit pagado)"
+  },
+  {
+    "canales": [
+      "WhatsApp Meta Cloud API",
+      "WhatsApp OpenWA Bridge (inbound-first)",
+      "Simulator Playground (chat-sim stateless)"
+    ],
+    "categoria": "funnel",
+    "dashboard": "complejo",
+    "escenarios_cubiertos": [
+      "Inbound conversacional desde Meta ad con atribución CTWA",
+      "3 modos bot: vender/captura/informar",
+      "Agendamiento integrado con lock anti-doble-reserva",
+      "Detección out-of-area y wrong_number",
+      "Opt-out/STOP con borrado PII (Ley ARCO)",
+      "Multi-tenant routing phone_number_id",
+      "SaaS con suscripción recurrente MP + cap IA/mes",
+      "Lead pipeline 5 etapas con drag-drop dashboard",
+      "Playground público testeo sin credenciales"
+    ],
+    "gotchas": [
+      "CSP inline-scripts bloqueaba RSC streaming en prod (resuelto 2026-07-11)",
+      "ToLocaleString rompe hidratación SSR",
+      "Meta dev console frágil SPA sin URLs profundas",
+      "Webhook MP compartido rig-funnel Y rigbot-licit (fan-out)",
+      "OpenWA v4 atribución parcial vs Cloud API completa",
+      "Lock anti-doble-reserva crítico en 3 stores (verificado 409)",
+      "Tenant demo es bot propio Roberto no Demian (PITR incidente 2026-07-11)",
+      "App Review Meta pendiente: configuration_id + screencast + App Secret"
+    ],
+    "integraciones": [
+      "Firebase Firestore (sessions/leads/appointments, JWT RS256)",
+      "OpenAI gpt-4o-mini (LLM conversacional + EchoDriver fallback)",
+      "Mercado Pago (preapproval CLP recurrente, webhook HMAC)",
+      "Meta CAPI (pixel 1293497492581357, events_received validado)",
+      "Telegram (notificación dueño)",
+      "Google Calendar (overlay futuro, no integrado)"
+    ],
+    "linaje": "Producto independiente SaaS chileno. Stack: Next 15 App Router + TS + vitest. Deploy Vercel (rig-funnel). DB: Firestore proyecto GCP embudo-flow-bot (Santiago). LLM: gpt-4o-mini. 129 tests verdes. Inspirado en rigbot-2.5 y rig-leads pero codebase nuevo.",
+    "modulos_reusables": [
+      {
+        "nombre": "capture/machine.ts",
+        "funcion": "Máquina de estados captura (7 estados: idle/awaiting_accept/awaiting_name/awaiting_contact/awaiting_consent/awaiting_message/done/declined)",
+        "origen": "rig-funnel/src/lib/capture/",
+        "env_requerido": []
+      },
+      {
+        "nombre": "capture/detectors.ts",
+        "funcion": "Reglas deterministas es-CL: urgencia, wrong_number, out_of_area, RUT, opt-out STOP, purchaseIntent",
+        "origen": "rig-funnel/src/lib/capture/",
+        "env_requerido": []
+      },
+      {
+        "nombre": "agenda/availability.ts",
+        "funcion": "Motor disponibilidad DST-safe: huecos = horario − citas − anticipación − bloqueos, paso configurable",
+        "origen": "rig-funnel/src/lib/agenda/",
+        "env_requerido": [
+          "TIMEZONE_IANA (por tenant)"
+        ]
+      },
+      {
+        "nombre": "agenda/booking.ts",
+        "funcion": "Reserve con lock anti-doble-reserva (Firestore create doc-slot, Redis NX, memory síncrono)",
+        "origen": "rig-funnel/src/lib/agenda/",
+        "env_requerido": []
+      },
+      {
+        "nombre": "llm/driver.ts",
+        "funcion": "Prompt controller universal: 3 modos (vender/captura/informar), SALES_CORE U1-U5, anti-alucinación, objection playbook",
+        "origen": "rig-funnel/src/lib/llm/",
+        "env_requerido": [
+          "OPENAI_API_KEY"
+        ]
+      },
+      {
+        "nombre": "tenant/niches.ts",
+        "funcion": "28 nichos × 9 familias con plantillas prompt base dinamizables, selector con autocomplete",
+        "origen": "rig-funnel/src/lib/tenant/",
+        "env_requerido": []
+      },
+      {
+        "nombre": "rigflow/emitter.ts",
+        "funcion": "Emitter HMAC RS256 de eventos (lead.captured, lead.cold, lead.intent_incomplete, etc), outbox retry",
+        "origen": "rig-funnel/src/lib/rigflow/",
+        "env_requerido": [
+          "RIGFLOW_SECRET_*"
+        ]
+      },
+      {
+        "nombre": "billing/mercadopago.ts",
+        "funcion": "Preapproval CLP recurrente, webhook HMAC, aplica tier/aiMonthlyCap/paidUntil, idempotencia",
+        "origen": "rig-funnel/src/lib/billing/",
+        "env_requerido": [
+          "MP_ACCESS_TOKEN",
+          "MP_WEBHOOK_SECRET"
+        ]
+      }
+    ],
+    "motor_rag": "Ninguno (LLM-only). gpt-4o-mini + EchoDriver fallback determinista. Catalog de productos es fallback (anti-invención precios).",
+    "repo": "rig-funnel"
+  },
+  {
+    "canales": [
+      "Chat API REST",
+      "Widget embebible vanilla TS",
+      "Dashboard administrativo",
+      "Webhook (estructura lista, desactivado)"
+    ],
+    "categoria": "rag",
+    "dashboard": "complejo",
+    "escenarios_cubiertos": [
+      "Consultas simples sobre normativa laboral chilena ruteadas a Haiku 4.5 (80% tráfico)",
+      "Consultas complejas de normativa y jurisprudencia ruteadas a Sonnet 4.6 (20% tráfico)",
+      "Rechazo cortés de preguntas off-domain con guardrail de dominio laboral",
+      "Escalada a agente humano con Bozal de Hierro (zero-trust takeover)",
+      "Sanitización de PII (RUT, email, teléfono chileno) con auditología compliance",
+      "Gestión de KB (CRUD intenciones, tags, variantes, fuentes)",
+      "Re-crawling automático de dt.gob.cl via Firecrawl",
+      "Generación de reportes mensuales con PDF",
+      "Accesibilidad (TTS, keyboard nav, font-size persistido)",
+      "Chilenismos y faltas ortográficas en contexto laboral",
+      "Continuidad de sesión cross-origin con sessionId"
+    ],
+    "gotchas": [
+      "Prohibido date-fns/moment/dayjs — SOLO Luxon 3.7+",
+      "TypeScript strict sin excepciones, sin any",
+      "Prompt caching ephemeral OBLIGATORIO en todas las llamadas Anthropic",
+      "maxDuration=800 en endpoints largos (vercel pro)",
+      "ignoreUndefinedProperties:true en init Firebase admin",
+      "Lazy imports de Firebase dentro de handlers, no en scope global",
+      "No combinar thinking con tool_choice forzado (incompatibles)",
+      "Safe fallback 0.72 es requirement crítico de compliance (prepend Respuesta No Oficial)",
+      "PII NUNCA persistida en DB — solo audit_log del evento",
+      "printf no echo para env vars Vercel (echo agrega newline que rompe keys)",
+      "Version marker en logs para traceabilidad de deploys"
+    ],
+    "integraciones": [
+      "Anthropic Claude (Haiku 4.5 primario, Sonnet 4.6 complejo)",
+      "OpenAI text-embedding-3-large (dim 3072, única llamada a OpenAI)",
+      "Pinecone (index rigbot-job, namespace dt-laboral, dim 3072)",
+      "Firebase Firestore (region southamerica-west1, Santiago)",
+      "Firebase Auth (whitelist email)",
+      "Firecrawl (Plan Hobby, crawl dt.gob.cl)",
+      "Resend (email, sender no-reply@rigtech.cl)"
+    ],
+    "linaje": "Rigbot-Job: SaaS estatal para Dirección del Trabajo de Chile, mandato ChileCompra (ID 4629-11-LE26), proveedor RIGTECH SpA (Roberto Ibacache). Monorepo Turborepo (apps/api + apps/panel) con Next.js 15 strict TS, desplegados independientemente en Vercel Pro. 344 tests, 27-33k interacciones/mes promedio. Datos en Chile (southamerica-west1). Compliance: Leyes 19.628 (vida privada), 21.719 (protección datos), 21.663 (ciberseguridad ANCI). Uptime exigido ≥97% mensual. Costo estimado ~$220-300 USD/mes. Margen contractual ~$1.000 USD/mes.",
+    "modulos_reusables": [
+      {
+        "nombre": "PII Filter",
+        "funcion": "Detección y sanitización de RUT chileno, email, teléfono +56 con regex, reemplazo por placeholders, audit_log severity medium",
+        "origen": "@rigbot-job/shared",
+        "env_requerido": []
+      },
+      {
+        "nombre": "Bozal de Hierro",
+        "funcion": "Zero-trust human takeover system: lee sessions/{id}.takeoverState, bloquea respuesta bot si human=true, notifica agente, preserva contexto",
+        "origen": "@rigbot-job/api/lib/security",
+        "env_requerido": [
+          "FIREBASE_PROJECT_ID",
+          "FIREBASE_CLIENT_EMAIL"
+        ]
+      },
+      {
+        "nombre": "Safe Fallback",
+        "funcion": "Verifica max similarity del RAG; si <0.72 antepone 'Respuesta No Oficial' y logs severity high",
+        "origen": "@rigbot-job/api/lib/orchestrator",
+        "env_requerido": []
+      },
+      {
+        "nombre": "ChatOrchestrator",
+        "funcion": "Router inteligente: classifier con tool_choice forzado → intent (simple/complejo/fuera_dominio/solicitud_humano) → selecciona Haiku (TopK=10) o Sonnet (TopK=15) con prompt caching",
+        "origen": "@rigbot-job/api/lib/orchestrator/chat_orchestrator",
+        "env_requerido": [
+          "ANTHROPIC_API_KEY"
+        ]
+      },
+      {
+        "nombre": "VectorRetriever",
+        "funcion": "RAG semantic search: embedQuery + Pinecone topk, retorna chunks con similarity scores",
+        "origen": "@rigbot-job/api/lib/rag/vector_retriever",
+        "env_requerido": [
+          "OPENAI_API_KEY",
+          "PINECONE_API_KEY"
+        ]
+      },
+      {
+        "nombre": "FirestoreSessionStore",
+        "funcion": "Persistencia de sesiones, messages, takeoverState en Firestore tenants/dt-laboral/sessions/{id}",
+        "origen": "@rigbot-job/api/lib/session/firestore_session_store",
+        "env_requerido": [
+          "FIREBASE_PROJECT_ID",
+          "FIREBASE_CLIENT_EMAIL"
+        ]
+      },
+      {
+        "nombre": "IngestionService",
+        "funcion": "Orquestador de KB indexing: embeddings + Pinecone upsert, deduplicación smart de intenciones",
+        "origen": "@rigbot-job/api/lib/ingest/ingestion_service",
+        "env_requerido": [
+          "OPENAI_API_KEY",
+          "PINECONE_API_KEY"
+        ]
+      },
+      {
+        "nombre": "AdminAuthMiddleware",
+        "funcion": "Whitelist de emails DT+RIGTECH, validación de custom claims Firebase, RBAC roles (admin-dt, admin-rigtech, agent-dt)",
+        "origen": "@rigbot-job/panel/src/middleware",
+        "env_requerido": [
+          "FIREBASE_PROJECT_ID"
+        ]
+      }
+    ],
+    "motor_rag": "OpenAI text-embedding-3-large (dimensionalidad 3072) como embedder único. Pinecone como vector store (index 'rigbot-job', namespace 'dt-laboral'). Retriever: TopK variable según complexity score (10 para laboral_simple, 15 para laboral_complejo). Safe Fallback threshold 0.72 de similarity máxima: si no alcanza, respuesta marcada como 'No Oficial' con audit_log. Pipeline completo: User query → PII sanitize → Intent classify → Guardrail check → RAG topK → LLM (Haiku o Sonnet con prompt caching) → Safe fallback check → Persistencia.",
+    "repo": "/Users/robertoibacache/projects/rigbot-job"
+  },
+  {
+    "repo": "riona-ai-agent (~/Downloads/riona-ai-agent)",
+    "categoria": "atencion-cliente",
+    "canales": [
+      "instagram",
+      "twitter"
+    ],
+    "integraciones": [
+      "Google Generative AI (Gemini 2.0-flash)",
+      "MongoDB",
+      "Instagram Private API",
+      "Twitter API v2",
+      "YouTube Transcript API",
+      "Puppeteer/Playwright",
+      "Proxy Chain"
+    ],
+    "dashboard": "simple",
+    "modulos_reusables": [
+      {
+        "nombre": "IgClient (Instagram Client)",
+        "funcion": "Handles all Instagram operations: login, post, like, comment, DM, follower scraping with cookie persistence",
+        "origen": "src/client/IG-bot/IgClient",
+        "env_requerido": [
+          "IGusername",
+          "IGpassword"
+        ]
+      },
+      {
+        "nombre": "Character System",
+        "funcion": "Defines agent personality via JSON character files or Adrian TypeScript config; enables style-based content generation",
+        "origen": "src/Agent/characters/ and src/config/adrian-style",
+        "env_requerido": []
+      },
+      {
+        "nombre": "Agent Engine (runAgent)",
+        "funcion": "Core LLM orchestration using Google Gemini with JSON schema validation; includes API key rotation for rate limit handling",
+        "origen": "src/Agent/index.ts",
+        "env_requerido": [
+          "GEMINI_API_KEYS (multiple)"
+        ]
+      },
+      {
+        "nombre": "Training Modules",
+        "funcion": "Content ingestion pipeline: WebsiteScraping, YouTubeTranscript, AudioTraining, FilesTraining (PDF/DOC/TXT) to personalize agent",
+        "origen": "src/Agent/training/",
+        "env_requerido": []
+      },
+      {
+        "nombre": "Express REST API",
+        "funcion": "Authentication (JWT), Instagram operations routing, DM batch sending, follower scraping with download",
+        "origen": "src/routes/api.ts",
+        "env_requerido": [
+          "JWT_SECRET",
+          "PORT"
+        ]
+      },
+      {
+        "nombre": "Logger (Winston)",
+        "funcion": "Structured logging with daily file rotation; tracks API key exhaustion, agent initialization, errors",
+        "origen": "src/config/logger.ts",
+        "env_requerido": [
+          "LOG_LEVEL (optional)"
+        ]
+      },
+      {
+        "nombre": "Twitter Client",
+        "funcion": "Tweet, retweet, like automation via twitter-api-v2",
+        "origen": "src/client/Twitter.ts",
+        "env_requerido": [
+          "Xusername",
+          "Xpassword"
+        ]
+      },
+      {
+        "nombre": "Database Models",
+        "funcion": "Mongoose schemas for content generation, comments, interactions tracking",
+        "origen": "src/Agent/schema/",
+        "env_requerido": [
+          "MONGODB_URI"
+        ]
+      }
+    ],
+    "escenarios_cubiertos": [
+      "Auto-post to Instagram with AI-generated captions using character personality",
+      "Auto-like and comment on Instagram posts with Gemini-generated text",
+      "Batch direct messaging on Instagram with file-based recipient lists",
+      "Scrape and export Instagram follower lists (JSON or TXT download)",
+      "Train agent personality with YouTube videos, audio files, websites, or documents",
+      "Tweet automation on Twitter with AI composition",
+      "Cookie-based multi-account session management using proxy chains",
+      "Rate-limit resilience via multi-API-key rotation for Gemini",
+      "Dynamic character selection (Adrian style TS config fallback to JSON)"
+    ],
+    "gotchas": [
+      "Google Gemini API key rotation on 429 errors (multi-key management required)",
+      "Instagram cookies stored locally in cookies/Instagramcookies.json, must be cleared before switching accounts",
+      "Character system has TS config priority over JSON fallback (path resolution differs between src/ and build/)",
+      "No explicit RAG engine: training via content scraping and direct prompt injection (content length limits apply)",
+      "Proxy chain support requires external proxy setup (proxy-chain library integrated)",
+      "Twitter API support marked as 'planned' in README, implementation may be incomplete",
+      "Agent initialization happens before Express server starts (synchronous blocking startup)",
+      "Multiple GEMINI_API_KEYS expected in .env (comma-separated or array format)",
+      "Direct use of instagram-private-api (unofficial, not Instagram's official SDK) carries ban risk",
+      "No refresh token support: credentials stored in-memory, session expires on server restart"
+    ],
+    "motor_rag": "None (direct LLM orchestration). Content ingestion via file scraping/parsing (Puppeteer, YouTube API, PDF/text extraction) fed directly to Gemini as prompt context rather than vector DB retrieval",
+    "linaje": "Monolithic Node.js TypeScript agent (express-based REST API). Instagram automation via unofficial private API library. Character-driven personality system. Google Gemini for content generation with JSON schema validation. MongoDB for audit/data persistence. Cron scheduling support via node-cron."
+  },
+  {
+    "repo": "rig-leads",
+    "categoria": "crm",
+    "canales": [
+      "whatsapp",
+      "voz-vapi",
+      "widget-embed",
+      "email",
+      "sms",
+      "push"
+    ],
+    "integraciones": [
+      "vapi-voice-agent",
+      "meta-cloud-api-whatsapp",
+      "anthropic-sonnet-4-6-scoring",
+      "supabase-postgres-rls",
+      "vercel-edge-functions",
+      "resend-email"
+    ],
+    "dashboard": "complejo",
+    "modulos_reusables": [
+      {
+        "nombre": "@rig-leads/types",
+        "funcion": "Barrel export de tipos de dominio: Lead, LeadContext, LeadEvent, EventType, Tenant, PlaybookNode, Provider contracts (VoiceProvider)",
+        "origen": "packages/types/src",
+        "env_requerido": []
+      },
+      {
+        "nombre": "@rig-leads/db",
+        "funcion": "Cliente Supabase + migrations. Queries for leads, voice_calls, lead_events, channels, RLS policies",
+        "origen": "packages/db/src",
+        "env_requerido": [
+          "SUPABASE_URL",
+          "SUPABASE_ANON_KEY",
+          "SUPABASE_SERVICE_ROLE_KEY"
+        ]
+      },
+      {
+        "nombre": "@rig-leads/score",
+        "funcion": "Scoring dual-path: Anthropic Sonnet 4.6 (primario) + fallback heurístico determinístico. Inputs: source, UTM, hora local, first_message, attempt_count, tenant_context (services/specialties)",
+        "origen": "packages/score/src",
+        "env_requerido": [
+          "ANTHROPIC_API_KEY"
+        ]
+      },
+      {
+        "nombre": "@rig-leads/wa",
+        "funcion": "Meta Cloud API WhatsApp client. Webhook verification (hub.challenge), HMAC-SHA256 validation, message/status event routing",
+        "origen": "packages/wa/src",
+        "env_requerido": [
+          "WA_VERIFY_TOKEN",
+          "WA_PHONE_NUMBER_ID",
+          "META_APP_SECRET",
+          "META_WABA_TOKEN"
+        ]
+      },
+      {
+        "nombre": "@rig-leads/voice",
+        "funcion": "VoiceProvider adapter + Vapi implementation. Orchestrates regla 2-2-2 (T+2min, T+2h, T+24h). Webhook endpoint para end-of-call-report, call.started, call.ended events",
+        "origen": "packages/voice/src",
+        "env_requerido": [
+          "VAPI_WEBHOOK_SECRET",
+          "VAPI_API_KEY"
+        ]
+      },
+      {
+        "nombre": "@rig-leads/email",
+        "funcion": "Email channel via Resend (Sprint 2+). Planned but not yet implemented in Sprint 0",
+        "origen": "packages/email/src",
+        "env_requerido": [
+          "RESEND_API_KEY"
+        ]
+      }
+    ],
+    "escenarios_cubiertos": [
+      "Lead capture via embed widget (vanilla TS bundled con esbuild) en cualquier website",
+      "Progressive capture: name + phone primero, luego auto-schedule o fallback a manual qualify",
+      "Real-time AI scoring con Anthropic Sonnet 4.6 + structured output (score 0-100, reasons array)",
+      "Lead triaging automático via WhatsApp (Meta Cloud API own WABA)",
+      "Regla 2-2-2 orchestration: 3 distributed contact attempts via Vapi voice agent (T+2min, T+2h, T+24h)",
+      "Voice call escalation a human agent on explicit request",
+      "Inbound WhatsApp message handling: lead lookup by phone, re-scoring trigger, Camila bidir reply",
+      "Multi-channel orchestrator: WhatsApp + Email + SMS + Push + Voice coordination",
+      "Cross-channel attribution con persistent lead_id desde ad click hasta payment",
+      "Voice call persistence: transcript + recording URL + duration_seconds + ended_reason stored",
+      "Lead event sourcing: lead_events table tracks all channel/voice activity con idempotence guards",
+      "CRM nativo (reemplaza Chatingo/caja-negra dependency)",
+      "Lead stages tracking: ingreso, agendado, cotizado, follow-up, escalado",
+      "Tenant multi-tenancy: RLS policies, lead-tenant isolation, tenant-scoped scoring context",
+      "Timezone-aware hour_of_day scoring (Intl.DateTimeFormat per tenant prefs)"
+    ],
+    "gotchas": [
+      "VAPI_WEBHOOK_SECRET: FAIL-CLOSED (503) si no configurado. Debe estar en Vapi dashboard server.secret + Vercel env para grabar resultados de voice calls",
+      "META_APP_SECRET: Activates HMAC-SHA256 validation. Sin él, advierte pero acepta (warn-and-allow para no romper prod on deploy). Se valida constant-time con timingSafeEqual (node:crypto)",
+      "Voice call transcripts en riesgo: voice_calls index unique es PARCIAL (WHERE vapi_call_id IS NOT NULL). PostgREST no pasa predicado en onConflict → puede tirar Postgres 42P10. Fix: migration 009 (índice full). Documented in RUNBOOK_PROD_PENDING.md",
+      "Edge runtime (Vapi webhook): no tiene node:crypto timing-safe → usa comparación directa en vez de secretsMatch() helper",
+      "Idempotencia Vapi: event deduplication por call_id per lead. Sin guard, Vapi retry duplica voice_call_completed events en lead_events",
+      "WhatsApp lead lookup: by phone con prefijo +, must match leads.phone format exactly",
+      "Re-scoring throttle: shouldReScore() orchestrator gate previene token budget abuse (~$0.002/call Sonnet rates)",
+      "Heuristic fallback: invoked silently si ANTHROPIC_API_KEY missing, SDK error, parse failure, score out-of-range. Never throws (design invariant)",
+      "Channel status mapping: Vapi end-of-call-report vs status-update events both persist pero solo end-of-call crea lead_events",
+      "after() async: WA webhook uses after() para rescore + Camila bidir (no bloquea ACK 200), pero errores capturados adentro para que cada uno no tire al otro abajo"
+    ],
+    "motor_rag": "No explicit RAG layer. Uses deterministic heuristic + Anthropic Sonnet 4.6 structured output para lead scoring. Could adapt score engine para in-context retrieval de tenant playbooks/FAQs futuro (Sprint 2+)",
+    "linaje": "Inspirado en el modelo operativo de un cliente automotriz. Objetivo: superarlo con AI voice agent automático, progressive capture, multi-tenant CRM nativo, cross-channel orchestration, plug-and-play widget"
+  },
+  {
+    "repo": "https://github.com/rigtech-spa/rigbot-tax (local: ~/projects/rigbot-tax)",
+    "categoria": "gov-legal",
+    "canales": [
+      "POST /api/chat/stream (SSE streaming)",
+      "GET /api/health",
+      "Frontend /chat (conversación)",
+      "CLI scripts (run_case.py)"
+    ],
+    "integraciones": [
+      "Anthropic API (Opus 4.7, Sonnet 4.6, Haiku 4.5)",
+      "OpenAI (embeddings text-embedding-3-large)",
+      "Pinecone (vector DB 5 namespaces)",
+      "Firebase Auth + Firestore",
+      "LangGraph (orquestación)",
+      "Vercel serverless (planeado)",
+      "LeyChile API XML (ingesta)",
+      "SII Catálogo/Circulares PDF (pdfplumber)"
+    ],
+    "dashboard": "simple",
+    "modulos_reusables": [
+      {
+        "nombre": "masking",
+        "funcion": "Pipeline Ley 21.719: detección + reemplazo de entidades (RUT, razón social, emails) por tokens semánticamente equivalentes reversibles, con abort on fail",
+        "origen": "apps/tung-api/masking/",
+        "env_requerido": [
+          "MASKING_PROVIDER (claude|spacy)",
+          "MASKING_ABORT_ON_FAIL"
+        ]
+      },
+      {
+        "nombre": "calculadora",
+        "funcion": "Fórmulas tributarias deterministas Python puro (IDPC, Global Complementario, PPUA, retiros, herencias, reorganizaciones, créditos 33bis) — verifica números de propuestas LLM",
+        "origen": "apps/tung-api/calculadora/",
+        "env_requerido": []
+      },
+      {
+        "nombre": "rag",
+        "funcion": "Toolset búsqueda Pinecone: search_circulares_primero (jerarquía post-reforma), search_normativa_completa, search_catalogo_sii, search_jurisprudencia_* con anti-alucinación",
+        "origen": "apps/tung-api/rag/",
+        "env_requerido": [
+          "PINECONE_API_KEY",
+          "PINECONE_INDEX_NAME"
+        ]
+      },
+      {
+        "nombre": "orchestration",
+        "funcion": "LangGraph + RunLogger telemetría (RunMetrics, NodeMetrics, compliance tracking), cost_cap enforcement, soft_timeout_guard",
+        "origen": "apps/tung-api/orchestration/",
+        "env_requerido": [
+          "SOFT_TIMEOUT_SECONDS",
+          "DEFAULT_RISK_APPETITE",
+          "costo máximo por sesión"
+        ]
+      },
+      {
+        "nombre": "sensor_triage",
+        "funcion": "Triaje automático rápido (Sonnet 4.6, T=0.2) con decisión escalamiento a Capa 2 (Opus) basada en triage_signals determinísticos + composite_score",
+        "origen": "apps/tung-api/agents/sensor_triage.py",
+        "env_requerido": [
+          "SENSOR_ESCALATION_THRESHOLD (default 0.5)"
+        ]
+      },
+      {
+        "nombre": "auth",
+        "funcion": "Firebase ID token verification + email_verified check + whitelist TUNG_ALLOWED_EMAILS, quota diaria check_and_increment",
+        "origen": "apps/tung-api/auth/",
+        "env_requerido": [
+          "FIREBASE_PROJECT_ID",
+          "FIREBASE_PRIVATE_KEY",
+          "FIREBASE_CLIENT_EMAIL",
+          "TUNG_ALLOWED_EMAILS (opcional)"
+        ]
+      }
+    ],
+    "escenarios_cubiertos": [
+      "Conservador (Caso 1): SpA 80MM utilidad → comparar Pro Pyme General vs Semi-integrado 14A, Sensor ~0%",
+      "Moderado (Caso 2): División operativa + inmobiliaria con arriendo entre relacionadas, Sensor 25-40%",
+      "Agresivo (Caso 3): Holding + sociedad de inversiones para diferir Global Complementario vía 14A, Sensor 40-60%",
+      "Máximo legal (Caso 4): E.I. → SpA + aporte derechos tributarios generando badwill, esquema SII probable, Sensor 50%+",
+      "Cruza a delito (Caso 5): Facturas por servicios no prestados → tipificación Art. 97 N°4 CT (penal)"
+    ],
+    "gotchas": [
+      "Jerarquía post-reforma 28-abr-2026: Circulares SII frecuentemente fuente primaria (ej: Pro Pyme letra D Art. 14 LIR vive en Circular 62/2020, no en XML DL 824) — usar search_circulares_primero() con fallback",
+      "SENSOR-PHASE2: Triaje en dos capas (Sonnet+maybe Opus) para optimizar costo; decisión escalamiento basada en triage_signals determinísticos + composite_score ≥ SENSOR_ESCALATION_THRESHOLD",
+      "Regla anti-alucinación innegociable: Legal, Contador, Sensor DEBEN consultar corpus antes de citar; si no hay sustento, escribir literalmente 'No verificado en corpus disponible' en lugar de inventar",
+      "REGLA PREMISA (Bloqueador 1): Legal y Contador validan que calificación jurídica matches situación fáctica; si inconsistencia (ej: badwill vs goodwill, fusión 100% sin cumplir copulativos), emiten 'ALERTA DE PREMISA' y pausan el flujo",
+      "ZDR Anthropic deprecado: Header anthropic-beta zero-data-retention ya no válido en API pública — garantía real Ley 21.719 es capa masking cliente (solo tokens reversibles al LLM, no PIIs crudos)",
+      "Data masking Fase 1: ClaudeMaskingProvider (Haiku + regex chilenos), Fase 2 → SpacyMaskingProvider en microservicio Railway/Fly (todavía stub)",
+      "MATCHING SUSTANTIVO > NOMINAL (Caso 3 28-abr-2026): Sensor prioriza match estructural cualitativo sobre similitud algoritmica con esquemas SII (fue más preciso que diseñador del caso)",
+      "Cost-cap obligatorio: orchestration/cost_cap.py con límite por sesión evita runaway en LLM calls, genera CostCapExceeded si excede",
+      "Soft-timeout guard 280s default (margen 20s vs Vercel Pro 300s limit) — emite WARNING y persiste event en runs/ si se acerca",
+      "Retry exponential backoff tenacity: jitter en rate limits Anthropic (50K tok/min Tier 1) y OpenAI embeddings — registra en RunLogger"
+    ],
+    "motor_rag": "Pinecone con 5 namespaces: corpus-legal (DL 824/825/Código Tributario/Ley 21.713), corpus-circulares-sii (10+ circulares Pro Pyme/NGA/reorganizaciones), corpus-catalogo-sii (92 esquemas elusivos), corpus-jurisprudencia-tta (fallos TTA), corpus-jurisprudencia-sii (fallos compilados). Embeddings: OpenAI text-embedding-3-large. Jerarquía circulares-primero (fallback ley sustantiva) implementada en search_circulares_primero(). Anti-alucinación: búsqueda obligatoria en system prompts, marcador \"No verificado en corpus disponible\" si no hay match.",
+    "linaje": "Monorepo Turborepo (pnpm@9.12.0, Node >=20). apps/tung-web (Next.js 15, TypeScript, shadcn/ui, Tailwind, Firebase Auth client) + apps/tung-api (Python 3.11, FastAPI, Uvicorn, LangGraph 0.2.50+, Anthropic >=0.40.0, OpenAI >=1.50.0, Pinecone >=5.0.0, firebase-admin >=6.5.0) + apps/tung-corpus (scripts ingest pdfplumber, lxml) + packages/tung-shared (tipos Pydantic + TypeScript). CI/CD: vercel.json planeado. Dockerizado (fly.toml existe). Tests: pytest 184+ (Python), typecheck strict (Python mypy + TypeScript tsc)."
+  },
+  {
+    "repo": "~/projects/rig-isl-chatbot",
+    "categoria": "gov-legal",
+    "canales": [
+      "Web Widget embebible",
+      "API REST /api/chat (Turnstile-gated)",
+      "WhatsApp (infraestructura lista, desactivado)",
+      "Dashboard administrativo (Auth local + takeover humano)"
+    ],
+    "integraciones": [
+      "Anthropic Claude API (Haiku 4.5 + Sonnet 4.6 con prompt caching)",
+      "OpenAI text-embedding-3-large (vectorización única)",
+      "Pinecone (RAG semantic search, dim 3072, namespace dt-laboral)",
+      "Firebase Firestore (region southamerica-west1, tenants/dt-laboral)",
+      "Firecrawl (web scraping KB de isl.gob.cl)",
+      "Resend (email notificaciones a operadores ISL)",
+      "Vercel (hosting Pages Router API + App Router Panel)",
+      "Cloudflare Turnstile (bot mitigation)"
+    ],
+    "dashboard": "complejo",
+    "modulos_reusables": [
+      {
+        "nombre": "PII Filter",
+        "funcion": "Sanitiza RUT/email/teléfono chileno antes de LLM; loguea detecciones en audit_logs severity medium; nunca persiste valor original",
+        "origen": "lib/security/pii_filter.ts",
+        "env_requerido": []
+      },
+      {
+        "nombre": "Bozal de Hierro",
+        "funcion": "Zero-Trust Human Takeover: bloquea generación bot si sessions/{id}.takeoverState='human'; checkpoint antes de cómputo caro",
+        "origen": "lib/security/bozal.ts",
+        "env_requerido": [
+          "FIRESTORE",
+          "TENANT_ID"
+        ]
+      },
+      {
+        "nombre": "Guardrail de Dominio",
+        "funcion": "Rechaza queries off-topic (fuera de Ley 16.744 + servicios ISL); respuesta cortés con redirección",
+        "origen": "lib/security/guardrail.ts",
+        "env_requerido": []
+      },
+      {
+        "nombre": "Safe Fallback Checker",
+        "funcion": "Pre-chequea similitud RAG (umbral 0.72); dispara bandera si max_similarity < threshold",
+        "origen": "lib/security/safe_fallback.ts",
+        "env_requerido": []
+      },
+      {
+        "nombre": "Intent Classifier",
+        "funcion": "LLM classifier (Haiku 4.5 con tool_choice forced) retorna: intent (laboral_simple/complejo/emergencia/solicitud_humano/fuera_dominio) + complexity score 0-10",
+        "origen": "lib/llm/classifier.ts",
+        "env_requerido": [
+          "ANTHROPIC_API_KEY",
+          "ANTHROPIC_MODEL_PRIMARY"
+        ]
+      },
+      {
+        "nombre": "Session Manager",
+        "funcion": "CRUD sesiones con historial append-only; persistencia en Firestore con index de últimas 5 interacciones en memoria",
+        "origen": "lib/session/session_manager.ts",
+        "env_requerido": [
+          "FIRESTORE",
+          "TENANT_ID"
+        ]
+      },
+      {
+        "nombre": "RAG Retriever",
+        "funcion": "Recuperación TopK dinámico (10=simple, 15=complejo) en Pinecone; vectorización OpenAI text-embedding-3-large",
+        "origen": "lib/rag/retriever.ts",
+        "env_requerido": [
+          "PINECONE_API_KEY",
+          "OPENAI_API_KEY",
+          "PINECONE_NAMESPACE",
+          "PINECONE_INDEX"
+        ]
+      },
+      {
+        "nombre": "Chat Orchestrator",
+        "funcion": "Orquesta pipeline: PII → Bozal → Classify → Guardrail → RAG → LLM (con caching) → Safe Fallback → Logging",
+        "origen": "lib/orchestrator/chat_orchestrator.ts",
+        "env_requerido": [
+          "ANTHROPIC_API_KEY",
+          "FIRESTORE",
+          "PINECONE_API_KEY",
+          "OPENAI_API_KEY",
+          "TENANT_ID"
+        ]
+      },
+      {
+        "nombre": "Interaction Logger",
+        "funcion": "Append-only en tenants/{TENANT_ID}/interactions/; encola queries de baja confianza en unanswered_queue para curación humana",
+        "origen": "lib/logging/interaction_log.ts",
+        "env_requerido": [
+          "FIRESTORE",
+          "TENANT_ID"
+        ]
+      },
+      {
+        "nombre": "LLM Provider",
+        "funcion": "Wrapper Anthropic SDK: soporta tool_choice forced, prompt caching con ephemeral control, maxTokens 8000-16000",
+        "origen": "lib/llm/llm_provider.ts",
+        "env_requerido": [
+          "ANTHROPIC_API_KEY",
+          "ANTHROPIC_MODEL_PRIMARY",
+          "ANTHROPIC_MODEL_COMPLEX"
+        ]
+      },
+      {
+        "nombre": "Firebase Admin Lazy Loader",
+        "funcion": "Importación dentro de handlers (no scope global); config ignoreUndefinedProperties=true para evitar reviente por undefined",
+        "origen": "lib/firebase_admin.ts",
+        "env_requerido": [
+          "FIREBASE_PROJECT_ID",
+          "FIREBASE_PRIVATE_KEY",
+          "FIREBASE_CLIENT_EMAIL",
+          "FIREBASE_REGION"
+        ]
+      },
+      {
+        "nombre": "Turnstile Verifier",
+        "funcion": "POST challenges.cloudflare.com/turnstile/v0/siteverify; saltea verificación en local sin env (safe para dev)",
+        "origen": "pages/api/chat.ts (líneas 14-38)",
+        "env_requerido": [
+          "TURNSTILE_SECRET_KEY"
+        ]
+      }
+    ],
+    "escenarios_cubiertos": [
+      "Consulta simple Ley 16.744 (intent=laboral_simple, Haiku 4.5, TopK=10)",
+      "Cálculo complejo indemnización (intent=laboral_complejo, Sonnet 4.6, TopK=15, reasoning profundo)",
+      "Solicitud de atención humana (intent=solicitud_humano, Bozal.startTakeover, sesión pasa a estado 'human')",
+      "Emergencia vital (intent=emergencia, auto-takeover + respuesta institucional con teléfono 133/134/ISL)",
+      "Query off-topic (intent=fuera_dominio, guardrail rechaza cortésmente, redirecciona a isl.gob.cl)",
+      "Detección de PII (RUT/email/teléfono, sanitización pre-procesamiento, audit_logs.pii_detected=true)",
+      "Sesión con humano activo (Bozal.check retorna allowed=false, respuesta de espera)",
+      "Query sin match en KB (similarity_max < 0.72, Safe Fallback aplica, respuesta prepend 'Respuesta No Oficial')",
+      "Ingesta masiva KB (XLSX de intenciones, vectorización OpenAI, upsert Pinecone + Firestore intentions/)",
+      "Re-crawl automático de isl.gob.cl (Firecrawl, programado cron nocturna, actualiza KB)"
+    ]
+  },
+  {
+    "repo": "/Users/robertoibacache/projects/rig-agenda",
+    "categoria": "booking",
+    "canales": [
+      "web",
+      "email-gmail",
+      "google-calendar-sync",
+      "webhooks-incoming"
+    ],
+    "integraciones": [
+      "Google Calendar API v3",
+      "Gmail API v1",
+      "Firebase/Firestore",
+      "NextAuth v5 (Google OAuth)",
+      "Rigflow CRM Inbound",
+      "Vercel Blob",
+      "Resend"
+    ],
+    "dashboard": "simple",
+    "modulos_reusables": [
+      {
+        "nombre": "GoogleCalendarManager",
+        "funcion": "CRUD eventos + refresh automático de tokens OAuth",
+        "origen": "src/lib/google-calendar/events.ts",
+        "env_requerido": [
+          "GOOGLE_CLIENT_ID",
+          "GOOGLE_CLIENT_SECRET",
+          "Firebase admin"
+        ]
+      },
+      {
+        "nombre": "GmailSender",
+        "funcion": "Envío multipart/RFC2822 con OAuth Gmail, tolerancia a fallos",
+        "origen": "src/lib/email/gmail.ts",
+        "env_requerido": [
+          "Firebase admin",
+          "Gmail OAuth tokens en Firestore"
+        ]
+      },
+      {
+        "nombre": "RigflowWebhookClient",
+        "funcion": "Notificación best-effort de bookings a CRM, idempotencia por source_ref",
+        "origen": "src/lib/rigflow/notify.ts",
+        "env_requerido": [
+          "RIGFLOW_API_URL",
+          "CRONICA_INBOUND_SECRET"
+        ]
+      },
+      {
+        "nombre": "MemberTokensStore",
+        "funcion": "Persistencia encriptada de OAuth tokens privados en Firestore",
+        "origen": "src/lib/firestore/member-tokens.ts",
+        "env_requerido": [
+          "Firebase admin",
+          "Firestore"
+        ]
+      },
+      {
+        "nombre": "GoogleOAuthRefresh",
+        "funcion": "Captura y persist de token refresh en contexto serverless Vercel",
+        "origen": "src/lib/google-oauth-refresh.ts",
+        "env_requerido": [
+          "provider OAuth (inherited)"
+        ]
+      }
+    ],
+    "escenarios_cubiertos": [
+      "Crear reserva: booking → Google Calendar event + Gmail confirmación + Rigflow lead",
+      "Cancelar reserva: delete booking → Google Calendar event deletion + email notificación + Rigflow cancelada",
+      "Reprogramar reserva: update booking → Calendar event update (tentative→confirmed) + cambios notificados",
+      "Disponibilidad de slots: GET /api/available-times lee Google Calendar del member, calcula gaps con timezone",
+      "OAuth flows: Calendar member setup + Email sender setup con token refresh automático",
+      "Webhooks/Cron: tasks periódicas (email reminders, confirmaciones pendientes, incoming Rigflow events)"
+    ],
+    "linaje": "Next.js 16.2.6 + React 19.2.4 + Firebase Admin + NextAuth v5-beta + Google APIs v172 + Vercel Serverless",
+    "motor_rag": "ninguno",
+    "gotchas": [
+      "Token refresh en Vercel serverless debe ser awaited DESPUÉS de operación principal pero ANTES de return para evitar pérdida en cold start",
+      "Tokens OAuth privados en subcollection /organizations/{orgId}/members/{memberId}/private/tokens nunca llegan al cliente",
+      "Email sender es cuenta OAuth independiente del calendar member; si falta secret/token es no-op silencioso",
+      "Notificación Rigflow best-effort con timeout 5s; si CRONICA_INBOUND_SECRET no configurado se ignora silenciosamente (no bloquea booking)",
+      "Normalización telefónica hardcodeada solo para números chilenos (+56 E.164)",
+      "Status calendar: tentative bloquea slot pero deja clara falta confirmación; confirmed es default",
+      "ORG_ID hardcodeado a un tenant único en varios módulos, deuda técnica para full multi-tenancy",
+      "Admin gate: solo email específico (un email de administrador único) accede a /admin, restricción en auth.ts"
+    ]
+  },
+  {
+    "repo": "legacy-sweep (rigbot-1.0 → rigbot-product linaje base)",
+    "categoria": "atencion-cliente",
+    "canales": [
+      "HTTP/REST API",
+      "WhatsApp Webhook"
+    ],
+    "integraciones": [
+      "Google Calendar API (appointment availability)",
+      "OpenAI (gpt-4-1106/gpt-4o function calling)",
+      "Firebase Admin/Firestore (lead persistence)",
+      "MercadoPago (payment processing)",
+      "Resend (email notifications)",
+      "Google OAuth 2.0"
+    ],
+    "dashboard": "ninguno",
+    "modulos_reusables": [
+      {
+        "nombre": "calendar_client_provider",
+        "funcion": "Abstracción de Google Calendar instance y credenciales",
+        "origen": "rigbot-product/lib/chat_modules/",
+        "env_requerido": [
+          "GOOGLE_CLIENT_ID",
+          "GOOGLE_CLIENT_SECRET",
+          "GOOGLE_CALENDAR_ID"
+        ]
+      },
+      {
+        "nombre": "config_manager",
+        "funcion": "Gestión centralizada de configuración y límites de plan",
+        "origen": "rigbot-product/lib/chat_modules/",
+        "env_requerido": [
+          "PLAN_CONFIG"
+        ]
+      },
+      {
+        "nombre": "slot_availability_calculator",
+        "funcion": "Cálculo de slots disponibles filtrando eventos ocupados",
+        "origen": "rigbot-product/lib/chat_modules/",
+        "env_requerido": [
+          "CALENDAR_ID",
+          "BUSINESS_HOURS_CONFIG"
+        ]
+      },
+      {
+        "nombre": "date_time_parser",
+        "funcion": "Parser inteligente de consultas de fecha/hora con detección de cancelaciones",
+        "origen": "rigbot-product/lib/chat_modules/",
+        "env_requerido": [
+          "TIMEZONE=America/Santiago"
+        ]
+      },
+      {
+        "nombre": "openai_handler",
+        "funcion": "Wrapper para GPT con function calling (deprecated format)",
+        "origen": "rigbot-product/lib/chat_modules/",
+        "env_requerido": [
+          "OPENAI_API_KEY"
+        ]
+      },
+      {
+        "nombre": "lead_manager",
+        "funcion": "Captura de leads en Firestore + notificaciones email via Resend",
+        "origen": "rigbot-product/lib/chat_modules/",
+        "env_requerido": [
+          "FIREBASE_PROJECT_ID",
+          "RESEND_API_KEY"
+        ]
+      },
+      {
+        "nombre": "calendar_writer",
+        "funcion": "Creación de eventos en Google Calendar tras confirmación de booking",
+        "origen": "rigbot-product/lib/chat_modules/",
+        "env_requerido": [
+          "GOOGLE_SERVICE_ACCOUNT_KEY"
+        ]
+      }
+    ],
+    "escenarios_cubiertos": [
+      "Consulta de disponibilidad (appointment search)",
+      "Reserva de cita (booking creation)",
+      "Cancelación de cita (booking cancellation)",
+      "Captura de lead (patient info persistence)",
+      "Notificación de confirmación (email)",
+      "Manejo de timezone (Chile/Copiapó)",
+      "Bloqueo de horarios ocupados (calendar conflict resolution)",
+      "Pago y procesamiento (MercadoPago integration v2.7)"
+    ],
+    "motor_rag": "ninguno (no implementado en ancestros base; función calling directo a Calendar API)",
+    "gotchas": [
+      "Timezone handling crítico (CHILE_UTC_OFFSET_HOURS); rigbot-1.0 usa date-fns-tz v3.2.0 con posibles bugs de zona horaria",
+      "OpenAI function_call API deprecated en rigbot-1.0 (gpt-4-1106-preview); rigbot-product usa sdk 'ai' más abstracto",
+      "Google Calendar quota limits no manejados; sin caché de slots",
+      "MercadoPago integration en rigbot-product incompleta/en branches múltiples (Copia de execute-booking.js vs booking.js)",
+      "Widget WhatsApp (rigbot-widget.js) asume CORS origin; potencial fallo en prod sin configuración correcta",
+      "serviceAccountKey.json hardcodeado en rigbot-product/.env.local (credenciales en repo)",
+      "Auth callback (oauth2callback.js) usa vanilla flow sin PKCE",
+      "No hay rate limiting ni validation de emails en lead_manager",
+      "Logging a rigbot_log.json local; sin observability centralized"
+    ],
+    "linaje": "rigbot-1.0 (MVP proof-of-concept: OpenAI function_call + Google Calendar) → rigbot-product (arquitectura modular: chat_modules reusables, Firebase leads, MercadoPago). Branches paralelos: test-rigbot (Firebase setup), rigsite-vercel (landing showcase). Descendientes posteriores (rigbot-2.5, rigbot-3.0, rigbot-gov) agregan UserContext, panel multitenancy, y especialización por dominio (gov compliance)"
+  }
+]

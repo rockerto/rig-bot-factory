@@ -1,0 +1,56 @@
+{
+  "$schema": "../../../docs/module-manifest.schema.json",
+  "name": "session/ttl-memory",
+  "function": "session",
+  "scenario_fit": [
+    "cualquier bot conversacional multi-turno que necesite recordar el historial y estado de una conversación entre requests (webhook stateless, cold starts de serverless)"
+  ],
+  "origin": {
+    "repo": "rigbot-2.5",
+    "paths": [
+      "apps/api/pages/api/webhook.js",
+      "apps/api/lib/channel_messaging.js"
+    ]
+  },
+  "runtime": "node",
+  "mount": "modules/session/ttl-memory",
+  "deps": [
+    "firebase-admin@13.8.0"
+  ],
+  "env": [
+    {
+      "key": "SESSION_TTL_MINUTES",
+      "required": false,
+      "description": "Minutos de inactividad tras los cuales una sesión se considera expirada y se trata como nueva. Default 30."
+    },
+    {
+      "key": "FIREBASE_SERVICE_ACCOUNT_JSON",
+      "required": false,
+      "description": "JSON completo del service account como string. Si está presente (o GOOGLE_APPLICATION_CREDENTIALS), el backend usa Firestore; si no, cae a Map en memoria."
+    },
+    {
+      "key": "GOOGLE_APPLICATION_CREDENTIALS",
+      "required": false,
+      "description": "Ruta a archivo de credenciales del service account. Alternativa a FIREBASE_SERVICE_ACCOUNT_JSON."
+    },
+    {
+      "key": "FIREBASE_PROJECT_ID",
+      "required": false,
+      "description": "Project ID de Firebase. Se pasa a initializeApp si está presente."
+    }
+  ],
+  "provides": [
+    "session.store"
+  ],
+  "requires": [],
+  "compatible_with": [],
+  "gotchas": [
+    "Sin FIREBASE_SERVICE_ACCOUNT_JSON ni GOOGLE_APPLICATION_CREDENTIALS, el módulo cae a un Map en memoria — funciona para desarrollo local o demos, pero NO sobrevive un restart/redeploy del proceso (lección Railway del ecosistema: in-memory se pierde en cada cold start). Para producción, configurar Firestore.",
+    "El TTL es de INACTIVIDAD, no absoluto: cada appendMessage/setState reinicia el conteo (lastActivity se actualiza en cada escritura). Una conversación activa nunca expira.",
+    "sessionId es un string arbitrario que el caller define — el módulo no asume canal (WhatsApp, web, Telegram); el origen prefijaba por canal (ej. 'wa:<phone>', 'ig:<id>') para namespacing dentro de la misma colección.",
+    "Si Firestore está configurado pero una llamada falla (red, permisos), getSession/appendMessage/setState hacen fail-open con console.warn y NO lanzan — el caller nunca ve una excepción por esto, pero tampoco hay fallback silencioso a memoria (evita dual-write inconsistente).",
+    "getSession() sobre una sesión inexistente devuelve {messages: [], state: null, expiresAt} ya calculado a partir de 'ahora' — no lanza y no requiere que el caller distinga 'nueva' de 'existente'.",
+    "firebase-admin 13.x, no 14.x (rompe en serverless del ecosistema RIG)."
+  ],
+  "status": "extraido-sin-probar"
+}

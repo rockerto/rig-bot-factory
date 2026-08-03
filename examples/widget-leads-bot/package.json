@@ -1,0 +1,9 @@
+{
+  "name": "widget-leads-bot",
+  "version": "0.1.0",
+  "dependencies": {
+    "express": "4.21.2",
+    "firebase-admin": "13.8.0",
+    "openai": "4.97.0"
+  }
+}

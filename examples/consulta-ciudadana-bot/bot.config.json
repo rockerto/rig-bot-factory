@@ -1,0 +1,22 @@
+{
+  "scenario": "custom-municipalidad-consultas-rag",
+  "assembled_from": [
+    "base/next-app-router",
+    "config/client-config",
+    "conversation-engine/rag-restricted",
+    "doc-pipeline/chunker",
+    "rag/ingestion",
+    "rag/pinecone-retriever",
+    "safety/domain-guardrail",
+    "safety/pii-filter",
+    "safety/safe-fallback",
+    "widget/citizen-buttons",
+    "widget/embed-core"
+  ],
+  "slots": {
+    "bot_id": "municipalidad-consultas-rag",
+    "brand_name": "Bot Consultas Ciudadanas",
+    "system_prompt": "Eres el asistente ciudadano de la municipalidad. Respondes solo sobre normativa y trámites municipales del corpus."
+  },
+  "module_config": {}
+}

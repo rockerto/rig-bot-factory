@@ -1,0 +1,39 @@
+{
+  "$schema": "../../../docs/module-manifest.schema.json",
+  "name": "safety/domain-guardrail",
+  "function": "safety",
+  "scenario_fit": [
+    "bot con dominio acotado (normativa, un rubro, un servicio) que debe rechazar cortésmente consultas fuera de ese dominio en lugar de improvisar una respuesta",
+    "cualquier bot que quiera una heurística $0 previa al clasificador LLM para detectar off-topic obvio antes de gastar tokens"
+  ],
+  "origin": {
+    "repo": "rigbot-job",
+    "paths": [
+      "apps/api/src/lib/security/guardrail.ts"
+    ]
+  },
+  "runtime": "nextjs",
+  "mount": "modules/safety/domain-guardrail",
+  "deps": [],
+  "env": [],
+  "slots": {
+    "descripcion": "El mensaje de rechazo es parametrizable por llamada a applyGuardrail(); sin override cae a DEFAULT_GUARDRAIL_REJECTION (genérico, sin nombre de institución/marca ni URL externa).",
+    "rejectionMessage": {
+      "type": "string",
+      "required": false,
+      "description": "Mensaje mostrado cuando allowed:false. Default: DEFAULT_GUARDRAIL_REJECTION."
+    }
+  },
+  "provides": [
+    "safety.guardrail"
+  ],
+  "requires": [],
+  "compatible_with": [],
+  "gotchas": [
+    "este módulo NO clasifica intención — recibe DomainClassification.isOffTopic ya resuelto por el clasificador LLM del caller (en el origen: tool_choice forzado con Haiku). Sin ese clasificador upstream, este módulo no tiene forma de decidir nada por sí solo.",
+    "OFF_TOPIC_INDICATORS es una heurística determinística genérica (ocio/entretenimiento) heredada tal cual del origen — no cubre el dominio específico de cada bot. quickOffTopicHint() acepta una lista de indicadores propia como segundo argumento para que el caller la reemplace por la suya sin tener que editar el módulo.",
+    "quickOffTopicHint() es SOLO un pre-filtro barato para ahorrar tokens antes de llamar al clasificador — no reemplaza al LLM. Un texto que no matchea ningún indicador puede seguir siendo off-topic; usar solo como shortcut para casos obvios, no como guardrail único.",
+    "onEvent es un callback opcional, no una dependencia declarada de otro módulo: el logging/auditoría del rechazo (severity 'low' en el origen) queda fuera de este módulo."
+  ],
+  "status": "extraido-sin-probar"
+}

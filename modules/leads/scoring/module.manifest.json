@@ -1,0 +1,54 @@
+{
+  "$schema": "../../../docs/module-manifest.schema.json",
+  "name": "leads/scoring",
+  "function": "leads",
+  "scenario_fit": [
+    "priorizar cola de leads calientes en un dashboard cuando hay volumen suficiente para justificar el costo del LLM",
+    "operar sin ANTHROPIC_API_KEY (tier gratis / demo) y seguir devolviendo un score usable vía el heurístico determinista"
+  ],
+  "origin": {
+    "repo": "rig-leads",
+    "paths": [
+      "packages/score/src/index.ts"
+    ]
+  },
+  "runtime": "nextjs",
+  "mount": "modules/leads/scoring",
+  "deps": [
+    "@anthropic-ai/sdk@0.32.1"
+  ],
+  "env": [
+    {
+      "key": "ANTHROPIC_API_KEY",
+      "required": false,
+      "description": "Habilita el path LLM (Anthropic). Sin ella, scoreLead() degrada de forma determinista al heurístico ($0, nunca lanza). https://console.anthropic.com/settings/keys"
+    },
+    {
+      "key": "ANTHROPIC_MODEL",
+      "required": false,
+      "description": "Model id para el path LLM. Default 'claude-sonnet-5' si no se define."
+    }
+  ],
+  "slots": {
+    "descripcion": "el tipo de negocio se inyecta por-llamada vía ScoreInput.tenant_context.business_type (no vive en el manifest); los pesos del heurístico se pasan como segundo argumento opcional de scoreLead()/heuristicScore(), con DEFAULT_HEURISTIC_WEIGHTS como fallback."
+  },
+  "provides": [
+    "leads.score"
+  ],
+  "requires": [],
+  "compatible_with": [
+    "leads/capture-statemachine",
+    "leads/capture-simple",
+    "dashboard"
+  ],
+  "gotchas": [
+    "scoreLead() NUNCA lanza: sin ANTHROPIC_API_KEY, respuesta no-JSON, JSON incompleto, o score fuera de 0-100 → cae al heurístico determinista. El score es una señal de enriquecimiento, nunca una dependencia crítica del flujo.",
+    "El cliente Anthropic se construye lazy dentro de getClient() (soft singleton) — importar/requerir este módulo sin ANTHROPIC_API_KEY seteada no lanza.",
+    "heuristicScore() es puro y sin I/O: mismo LeadContext + mismos weights siempre da el mismo score. Base 30, +10 email, +20 interacción <5min, +25 stage avanzado (agendado/cotizado), +10 multicanal (≥2 touchpoints), clamp a 100.",
+    "El system prompt del LLM interpola tenant_context.business_type (default 'negocio') — el origen (rig-leads) lo tenía hardcodeado a 'taller automotriz'; acá es blanco para blanquear por tenant, no asumir vertical.",
+    "safeParseScoreJson() tolera que el modelo envuelva la respuesta en ```json ... ``` pese a la instrucción de no hacerlo; si el JSON no parsea o falta 'score' numérico, cae al heurístico.",
+    "heuristicFromInput() (fallback del path LLM) NO es heuristicScore() puro: aplica ajustes extra sobre un LeadContext sintético usando señales de ScoreInput que el heurístico base no ve (penalización hora dormida 00-07, +10 si hay UTM, +10 si hay first_message).",
+    "hourInTimezone() usa Intl.DateTimeFormat con el timezone del tenant; Intl puede emitir '24' a medianoche en algunos locales, se normaliza con % 24."
+  ],
+  "status": "extraido-sin-probar"
+}

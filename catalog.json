@@ -1,0 +1,676 @@
+{
+  "version": "1.0.0",
+  "generated_by": "constructor/gen-catalog.mjs",
+  "modules": [
+    {
+      "name": "auth/firebase-admin",
+      "function": "auth",
+      "path": "modules/auth/firebase-admin",
+      "origin": {
+        "repo": "rig-isl-chatbot + Rigbot-licit",
+        "paths": [
+          "apps/api/src/lib/firebase_admin.ts",
+          "src/lib/firebase-admin.js"
+        ]
+      },
+      "runtime": "node",
+      "env": [
+        "GOOGLE_APPLICATION_CREDENTIALS",
+        "FIREBASE_SERVICE_ACCOUNT_JSON",
+        "FIREBASE_PROJECT_ID"
+      ],
+      "provides": [
+        "firebase.admin"
+      ],
+      "requires": [],
+      "compatible_with": [],
+      "scenario_fit": [
+        "cualquier bot del ecosistema RIG que necesite Firestore/Auth server-side (leads, sesiones, config por cliente)"
+      ],
+      "status": "extraido-sin-probar"
+    },
+    {
+      "name": "base/next-app-router",
+      "function": "base",
+      "path": "modules/base/next-app-router",
+      "origin": {
+        "repo": "rigbot-job + rig-funnel",
+        "paths": [
+          "apps/panel/src/app/layout.tsx",
+          "src/app/layout.tsx",
+          "src/app/page.tsx",
+          "src/app/api/chat-sim/route.ts",
+          "tsconfig.json"
+        ]
+      },
+      "runtime": "nextjs",
+      "env": [],
+      "provides": [
+        "http.api"
+      ],
+      "requires": [],
+      "compatible_with": [],
+      "scenario_fit": [
+        "cualquier bot que necesite página pública propia (landing/placeholder) además de la API de chat, servido como app Next.js en Vercel"
+      ],
+      "status": "extraido-sin-probar"
+    },
+    {
+      "name": "base/node-serverless",
+      "function": "base",
+      "path": "modules/base/node-serverless",
+      "origin": {
+        "repo": "rigbot-deepseek",
+        "paths": [
+          "pages/api/chat.js",
+          "pages/api/widget.js"
+        ]
+      },
+      "runtime": "node",
+      "env": [
+        "PORT"
+      ],
+      "provides": [
+        "http.api"
+      ],
+      "requires": [],
+      "compatible_with": [],
+      "scenario_fit": [
+        "cualquier bot que exponga API HTTP propia (chat + widget) sin depender de Next.js"
+      ],
+      "status": "extraido-sin-probar"
+    },
+    {
+      "name": "booking/anti-double-lock",
+      "function": "booking",
+      "path": "modules/booking/anti-double-lock",
+      "origin": {
+        "repo": "rig-funnel",
+        "paths": [
+          "src/lib/agenda/availability.ts",
+          "src/lib/agenda/booking.ts"
+        ]
+      },
+      "runtime": "nextjs",
+      "env": [],
+      "provides": [
+        "booking.slots.locked",
+        "booking.reserve.locked"
+      ],
+      "requires": [
+        "config.get"
+      ],
+      "compatible_with": [],
+      "scenario_fit": [
+        "Bot con agenda propia (no Google Calendar) que necesita calcular huecos libres a partir de un horario de atención + citas ya guardadas en el store del bot",
+        "Negocio con alto tráfico simultáneo de reservas por WhatsApp/widget donde dos clientes pueden pedir el mismo hueco casi a la vez y hace falta una segunda capa de lock atómico, no solo el chequeo de disponibilidad",
+        "Dashboard del negocio que necesita forzar una cita fuera de grilla (ej. urgencia) sin romper el anti-solape"
+      ],
+      "status": "extraido-sin-probar"
+    },
+    {
+      "name": "booking/calendar-basic",
+      "function": "booking",
+      "path": "modules/booking/calendar-basic",
+      "origin": {
+        "repo": "rigbot-2.5 (apps/api/lib/chat_modules) + rigbot-deepseek (lib/chat_modules)",
+        "paths": [
+          "apps/api/lib/chat_modules/calendar_client_provider.js",
+          "apps/api/lib/chat_modules/slot_availability_calculator.js",
+          "apps/api/lib/chat_modules/calendar_writer.js",
+          "apps/api/lib/chat_modules/cancellation.js",
+          "lib/chat_modules/date_time_parser.js",
+          "lib/chat_modules/dateTimeUtils.js"
+        ]
+      },
+      "runtime": "node",
+      "env": [
+        "GOOGLE_CLIENT_ID",
+        "GOOGLE_CLIENT_SECRET",
+        "GOOGLE_REDIRECT_URI",
+        "GOOGLE_REFRESH_TOKEN"
+      ],
+      "provides": [
+        "booking.slots",
+        "booking.reserve"
+      ],
+      "requires": [
+        "config.get"
+      ],
+      "compatible_with": [],
+      "scenario_fit": [
+        "Bot que agenda citas/horas sobre un Google Calendar del cliente (clínica, taller, servicio con turnos)",
+        "Widget o canal WhatsApp que necesita ofrecer horarios disponibles y confirmar la reserva sin panel humano",
+        "Cancelación de una cita ya agendada dado su eventId de Google Calendar"
+      ],
+      "status": "extraido-sin-probar"
+    },
+    {
+      "name": "channel/telegram",
+      "function": "channel",
+      "path": "modules/channel/telegram",
+      "origin": {
+        "repo": "Rigbot-licit",
+        "paths": [
+          "src/lib/telegram.js"
+        ]
+      },
+      "runtime": "node",
+      "env": [
+        "TELEGRAM_BOT_TOKEN"
+      ],
+      "provides": [
+        "channel.telegram"
+      ],
+      "requires": [],
+      "compatible_with": [],
+      "scenario_fit": [
+        "cualquier bot del ecosistema RIG que necesite notificar/avisar a un usuario por Telegram (resúmenes diarios, alertas, errores)"
+      ],
+      "status": "extraido-sin-probar"
+    },
+    {
+      "name": "channel/whatsapp-cloud",
+      "function": "channel",
+      "path": "modules/channel/whatsapp-cloud",
+      "origin": {
+        "repo": "rig-leads + rigbot-2.5",
+        "paths": [
+          "packages/wa/src/index.ts",
+          "apps/api/pages/api/webhook.js",
+          "apps/api/lib/metaSignature.js"
+        ]
+      },
+      "runtime": "node",
+      "env": [
+        "WHATSAPP_TOKEN",
+        "WHATSAPP_PHONE_NUMBER_ID",
+        "WHATSAPP_APP_SECRET",
+        "WHATSAPP_VERIFY_TOKEN"
+      ],
+      "provides": [
+        "channel.whatsapp"
+      ],
+      "requires": [
+        "chat.reply"
+      ],
+      "compatible_with": [],
+      "scenario_fit": [
+        "cualquier bot del ecosistema RIG que atienda por WhatsApp usando la Cloud API oficial de Meta (no BSP de terceros)"
+      ],
+      "status": "extraido-sin-probar"
+    },
+    {
+      "name": "config/client-config",
+      "function": "config",
+      "path": "modules/config/client-config",
+      "origin": {
+        "repo": "rigbot-deepseek (variante más completa cotejada en rigbot-2.5 y rigbot-zero)",
+        "paths": [
+          "lib/chat_modules/config_manager.js"
+        ]
+      },
+      "runtime": "node",
+      "env": [
+        "FIREBASE_PROJECT_ID",
+        "GOOGLE_APPLICATION_CREDENTIALS"
+      ],
+      "provides": [
+        "config.get"
+      ],
+      "requires": [],
+      "compatible_with": [],
+      "scenario_fit": [
+        "cualquier bot que necesite branding y system prompt por cliente sin hardcodear marca",
+        "widget o canal que debe funcionar en modo genérico cuando aún no hay Firestore/credenciales configuradas"
+      ],
+      "status": "verificado"
+    },
+    {
+      "name": "conversation-engine/llm-single",
+      "function": "conversation-engine",
+      "path": "modules/conversation-engine/llm-single",
+      "origin": {
+        "repo": "rigbot-deepseek + rigbot-zero",
+        "paths": [
+          "lib/chat_modules/deepseek_handler.js",
+          "lib/chat_modules/openai_handler.js"
+        ]
+      },
+      "runtime": "node",
+      "env": [
+        "LLM_PROVIDER",
+        "LLM_MODEL",
+        "OPENAI_API_KEY",
+        "DEEPSEEK_API_KEY"
+      ],
+      "provides": [
+        "chat.reply"
+      ],
+      "requires": [
+        "config.get"
+      ],
+      "compatible_with": [],
+      "scenario_fit": [
+        "atención básica libre-creativa sin restricciones de dominio",
+        "widget de captura de leads con conversación abierta"
+      ],
+      "status": "extraido-sin-probar"
+    },
+    {
+      "name": "conversation-engine/rag-restricted",
+      "function": "conversation-engine",
+      "path": "modules/conversation-engine/rag-restricted",
+      "origin": {
+        "repo": "rigbot-job",
+        "paths": [
+          "apps/api/src/lib/orchestrator/chat_orchestrator.ts",
+          "apps/api/src/lib/llm/anthropic_provider.ts",
+          "apps/api/src/lib/llm/llm_provider.ts",
+          "apps/api/src/lib/security/guardrail.ts",
+          "apps/api/src/lib/llm/prompts/system_dt.ts"
+        ]
+      },
+      "runtime": "nextjs",
+      "env": [
+        "ANTHROPIC_API_KEY",
+        "ANTHROPIC_MODEL_SIMPLE",
+        "ANTHROPIC_MODEL_COMPLEX"
+      ],
+      "provides": [
+        "chat.reply.rag"
+      ],
+      "requires": [
+        "rag.retrieve",
+        "config.get"
+      ],
+      "compatible_with": [
+        "rag/pinecone-retriever",
+        "config/client-config"
+      ],
+      "scenario_fit": [
+        "bot de atención restringido a un dominio de conocimiento específico (normativa, políticas internas, catálogo) que no debe responder fuera de ese dominio",
+        "atención con volumen suficiente para justificar routing de costo: consultas simples a un modelo barato, consultas complejas a uno más caro"
+      ],
+      "status": "extraido-sin-probar"
+    },
+    {
+      "name": "conversation-engine/sales-guided",
+      "function": "conversation-engine",
+      "path": "modules/conversation-engine/sales-guided",
+      "origin": {
+        "repo": "rig-funnel",
+        "paths": [
+          "src/lib/llm/driver.ts"
+        ]
+      },
+      "runtime": "nextjs",
+      "env": [
+        "OPENAI_API_KEY"
+      ],
+      "provides": [
+        "chat.reply.sales"
+      ],
+      "requires": [
+        "config.get"
+      ],
+      "compatible_with": [
+        "config/client-config",
+        "leads/capture-statemachine",
+        "booking/anti-double-lock"
+      ],
+      "scenario_fit": [
+        "funnel de ventas con 3 modos de empuje (vender / captura / informar) según qué tan agresivo debe ser el bot",
+        "atención WhatsApp con agenda donde el modo vender debe saber si el negocio agenda horas o cierra venta directa"
+      ],
+      "status": "extraido-sin-probar"
+    },
+    {
+      "name": "doc-pipeline/chunker",
+      "function": "doc-pipeline",
+      "path": "modules/doc-pipeline/chunker",
+      "origin": {
+        "repo": "Rigbot-licit",
+        "paths": [
+          "src/lib/chunker.js",
+          "src/lib/pdf-parser.js"
+        ]
+      },
+      "runtime": "node",
+      "env": [],
+      "provides": [
+        "doc.chunk",
+        "doc.pdf-text"
+      ],
+      "requires": [],
+      "compatible_with": [],
+      "scenario_fit": [
+        "pipeline de ingesta RAG que necesita trocear documentos (licitaciones, bases, anexos) en fragmentos con overlap antes de generar embeddings",
+        "extracción de texto digital de PDFs subidos por el usuario, previo a chunking e indexado"
+      ],
+      "status": "extraido-sin-probar"
+    },
+    {
+      "name": "leads/capture-simple",
+      "function": "leads",
+      "path": "modules/leads/capture-simple",
+      "origin": {
+        "repo": "rigbot-deepseek (lib/chat_modules/lead_manager.js) + rigbot-zero y rigbot-product (pages/api/chat.js, máquina de estados leadCapture)",
+        "paths": [
+          "lib/chat_modules/lead_manager.js",
+          "pages/api/chat.js"
+        ]
+      },
+      "runtime": "node",
+      "env": [],
+      "provides": [
+        "leads.capture"
+      ],
+      "requires": [],
+      "compatible_with": [
+        "auth/firebase-admin"
+      ],
+      "scenario_fit": [
+        "cualquier bot que deba capturar nombre/contacto/consulta de un prospecto dentro de la conversación, sin panel humano en vivo",
+        "bot que necesita degradar con gracia (log estructurado) cuando el cliente aún no tiene Firestore configurado"
+      ],
+      "status": "extraido-sin-probar"
+    },
+    {
+      "name": "leads/capture-statemachine",
+      "function": "leads",
+      "path": "modules/leads/capture-statemachine",
+      "origin": {
+        "repo": "rig-funnel",
+        "paths": [
+          "src/lib/capture/machine.ts",
+          "src/lib/capture/detectors.ts"
+        ]
+      },
+      "runtime": "nextjs",
+      "env": [],
+      "provides": [
+        "leads.capture.fsm"
+      ],
+      "requires": [
+        "config.get"
+      ],
+      "compatible_with": [],
+      "scenario_fit": [
+        "Bot conversacional que necesita ofrecer captura de lead (nombre + contacto) sin depender del criterio del LLM turno a turno",
+        "Canal WhatsApp/widget con detectores deterministas de urgencia, número equivocado, fuera de zona, RUT y opt-out (STOP) antes de pasarle el mensaje al LLM",
+        "Funnel que debe reabrir la captura si el usuario declina primero pero luego expresa intención de compra explícita"
+      ],
+      "status": "extraido-sin-probar"
+    },
+    {
+      "name": "leads/scoring",
+      "function": "leads",
+      "path": "modules/leads/scoring",
+      "origin": {
+        "repo": "rig-leads",
+        "paths": [
+          "packages/score/src/index.ts"
+        ]
+      },
+      "runtime": "nextjs",
+      "env": [
+        "ANTHROPIC_API_KEY",
+        "ANTHROPIC_MODEL"
+      ],
+      "provides": [
+        "leads.score"
+      ],
+      "requires": [],
+      "compatible_with": [
+        "leads/capture-statemachine",
+        "leads/capture-simple",
+        "dashboard"
+      ],
+      "scenario_fit": [
+        "priorizar cola de leads calientes en un dashboard cuando hay volumen suficiente para justificar el costo del LLM",
+        "operar sin ANTHROPIC_API_KEY (tier gratis / demo) y seguir devolviendo un score usable vía el heurístico determinista"
+      ],
+      "status": "extraido-sin-probar"
+    },
+    {
+      "name": "rag/ingestion",
+      "function": "rag",
+      "path": "modules/rag/ingestion",
+      "origin": {
+        "repo": "rigbot-job",
+        "paths": [
+          "apps/api/src/lib/ingest/ingestion_service.ts",
+          "apps/api/src/lib/ingest/openai_embedder.ts",
+          "apps/api/src/lib/ingest/pinecone_store.ts",
+          "apps/api/src/lib/ingest/chunker.ts"
+        ]
+      },
+      "runtime": "nextjs",
+      "env": [
+        "PINECONE_API_KEY",
+        "PINECONE_INDEX",
+        "OPENAI_API_KEY"
+      ],
+      "provides": [
+        "rag.ingest"
+      ],
+      "requires": [],
+      "compatible_with": [
+        "rag/pinecone-retriever"
+      ],
+      "scenario_fit": [
+        "bot con base de conocimiento propia que necesita cargar/actualizar documentos en Pinecone antes de que rag.retrieve pueda usarlos",
+        "panel admin que sube KB (PDF/texto/markdown) y necesita (re)indexar o borrar el namespace completo de un cliente al offboardearlo"
+      ],
+      "status": "extraido-sin-probar"
+    },
+    {
+      "name": "rag/pinecone-retriever",
+      "function": "rag",
+      "path": "modules/rag/pinecone-retriever",
+      "origin": {
+        "repo": "rigbot-job",
+        "paths": [
+          "apps/api/src/lib/rag/vector_retriever.ts",
+          "apps/api/src/lib/rag/retriever.ts",
+          "apps/api/src/lib/ingest/openai_embedder.ts",
+          "apps/api/src/lib/ingest/pinecone_store.ts"
+        ]
+      },
+      "runtime": "nextjs",
+      "env": [
+        "PINECONE_API_KEY",
+        "PINECONE_INDEX",
+        "OPENAI_API_KEY",
+        "PINECONE_NAMESPACE",
+        "OPENAI_EMBEDDING_MODEL",
+        "OPENAI_EMBEDDING_DIMENSION"
+      ],
+      "provides": [
+        "rag.retrieve"
+      ],
+      "requires": [],
+      "compatible_with": [
+        "conversation-engine/rag-restricted"
+      ],
+      "scenario_fit": [
+        "bot con base de conocimiento propia indexada en Pinecone que necesita recuperar contexto relevante antes de responder",
+        "conversation-engine restringido a dominio (rag-restricted) que exige un similarityMax por consulta para decidir routing o safe-fallback"
+      ],
+      "status": "extraido-sin-probar"
+    },
+    {
+      "name": "safety/domain-guardrail",
+      "function": "safety",
+      "path": "modules/safety/domain-guardrail",
+      "origin": {
+        "repo": "rigbot-job",
+        "paths": [
+          "apps/api/src/lib/security/guardrail.ts"
+        ]
+      },
+      "runtime": "nextjs",
+      "env": [],
+      "provides": [
+        "safety.guardrail"
+      ],
+      "requires": [],
+      "compatible_with": [],
+      "scenario_fit": [
+        "bot con dominio acotado (normativa, un rubro, un servicio) que debe rechazar cortésmente consultas fuera de ese dominio en lugar de improvisar una respuesta",
+        "cualquier bot que quiera una heurística $0 previa al clasificador LLM para detectar off-topic obvio antes de gastar tokens"
+      ],
+      "status": "extraido-sin-probar"
+    },
+    {
+      "name": "safety/iron-muzzle",
+      "function": "safety",
+      "path": "modules/safety/iron-muzzle",
+      "origin": {
+        "repo": "rigbot-job",
+        "paths": [
+          "apps/api/src/lib/security/bozal.ts"
+        ]
+      },
+      "runtime": "nextjs",
+      "env": [],
+      "provides": [
+        "safety.takeover"
+      ],
+      "requires": [
+        "session.store"
+      ],
+      "compatible_with": [],
+      "scenario_fit": [
+        "bot con panel de atención humana donde un agente puede tomar control de una conversación y el bot debe dejar de generar respuestas de inmediato, sin depender de nada que envíe el cliente/widget",
+        "cualquier escenario donde la señal de 'humano tomó la sesión' vive en un store server-side compartido entre el endpoint de chat y el panel de agentes"
+      ],
+      "status": "extraido-sin-probar"
+    },
+    {
+      "name": "safety/pii-filter",
+      "function": "safety",
+      "path": "modules/safety/pii-filter",
+      "origin": {
+        "repo": "rigbot-job",
+        "paths": [
+          "apps/api/src/lib/security/pii_filter.ts"
+        ]
+      },
+      "runtime": "nextjs",
+      "env": [],
+      "provides": [
+        "safety.pii"
+      ],
+      "requires": [],
+      "compatible_with": [],
+      "scenario_fit": [
+        "cualquier bot que reciba texto libre de usuarios y deba evitar que RUT/email/teléfono chileno lleguen al LLM o queden persistidos en logs/conversaciones",
+        "compliance con leyes de datos personales (minimización de datos) cuando el bot no necesita el dato crudo para operar, solo saber que existe"
+      ],
+      "status": "extraido-sin-probar"
+    },
+    {
+      "name": "safety/safe-fallback",
+      "function": "safety",
+      "path": "modules/safety/safe-fallback",
+      "origin": {
+        "repo": "rigbot-job",
+        "paths": [
+          "apps/api/src/lib/security/safe_fallback.ts"
+        ]
+      },
+      "runtime": "nextjs",
+      "env": [],
+      "provides": [
+        "safety.fallback"
+      ],
+      "requires": [],
+      "compatible_with": [],
+      "scenario_fit": [
+        "bot RAG que debe distinguir claramente cuándo su respuesta está bien respaldada por la base de conocimiento versus cuándo el LLM está generando con evidencia débil",
+        "cualquier contexto donde una respuesta sin respaldo suficiente no puede pasar como posición oficial del negocio/institución"
+      ],
+      "status": "extraido-sin-probar"
+    },
+    {
+      "name": "session/ttl-memory",
+      "function": "session",
+      "path": "modules/session/ttl-memory",
+      "origin": {
+        "repo": "rigbot-2.5",
+        "paths": [
+          "apps/api/pages/api/webhook.js",
+          "apps/api/lib/channel_messaging.js"
+        ]
+      },
+      "runtime": "node",
+      "env": [
+        "SESSION_TTL_MINUTES",
+        "FIREBASE_SERVICE_ACCOUNT_JSON",
+        "GOOGLE_APPLICATION_CREDENTIALS",
+        "FIREBASE_PROJECT_ID"
+      ],
+      "provides": [
+        "session.store"
+      ],
+      "requires": [],
+      "compatible_with": [],
+      "scenario_fit": [
+        "cualquier bot conversacional multi-turno que necesite recordar el historial y estado de una conversación entre requests (webhook stateless, cold starts de serverless)"
+      ],
+      "status": "extraido-sin-probar"
+    },
+    {
+      "name": "widget/citizen-buttons",
+      "function": "widget",
+      "path": "modules/widget/citizen-buttons",
+      "origin": {
+        "repo": "rig-bot-factory/widget-embed-core + patron rigbot-gov",
+        "paths": [
+          "modules/widget/embed-core/src/widget-core.js"
+        ]
+      },
+      "runtime": "node",
+      "env": [],
+      "provides": [
+        "widget.embed.buttons"
+      ],
+      "requires": [
+        "http.api"
+      ],
+      "compatible_with": [],
+      "scenario_fit": [
+        "bot de consulta ciudadana (gov) que quiere ofrecer preguntas frecuentes como chips clickeables antes de abrir el chat libre",
+        "cualquier bot que necesite un widget embebible con burbuja + botones de consulta configurables por cliente sin tocar código"
+      ],
+      "status": "extraido-sin-probar"
+    },
+    {
+      "name": "widget/embed-core",
+      "function": "widget",
+      "path": "modules/widget/embed-core",
+      "origin": {
+        "repo": "rigbot-deepseek",
+        "paths": [
+          "public/rigbot-widget-core.js",
+          "pages/api/widget.js"
+        ]
+      },
+      "runtime": "node",
+      "env": [],
+      "provides": [
+        "widget.embed"
+      ],
+      "requires": [
+        "http.api"
+      ],
+      "compatible_with": [],
+      "scenario_fit": [
+        "cualquier bot que necesite un widget de chat embebible (burbuja flotante + ventana) en un sitio web de terceros"
+      ],
+      "status": "extraido-sin-probar"
+    }
+  ]
+}

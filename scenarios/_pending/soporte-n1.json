@@ -1,0 +1,16 @@
+{
+  "scenario": "soporte-n1",
+  "description": "Soporte técnico N1 con base de conocimiento RAG. [PENDIENTE: módulos aún no extraídos al catálogo — mover a scenarios/ cuando gen-catalog los liste]",
+  "slots": {
+    "bot_id": "soporte-n1-bot",
+    "brand_name": "Mi Negocio"
+  },
+  "modules": [
+    "base/next-app-router",
+    "widget/embed-core",
+    "conversation-engine/rag-restricted",
+    "rag/pinecone-retriever",
+    "safety/domain-guardrail",
+    "session/firestore-store"
+  ]
+}

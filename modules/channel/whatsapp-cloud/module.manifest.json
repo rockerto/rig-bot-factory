@@ -1,0 +1,56 @@
+{
+  "$schema": "../../../docs/module-manifest.schema.json",
+  "name": "channel/whatsapp-cloud",
+  "function": "channel",
+  "scenario_fit": [
+    "cualquier bot del ecosistema RIG que atienda por WhatsApp usando la Cloud API oficial de Meta (no BSP de terceros)"
+  ],
+  "origin": {
+    "repo": "rig-leads + rigbot-2.5",
+    "paths": [
+      "packages/wa/src/index.ts",
+      "apps/api/pages/api/webhook.js",
+      "apps/api/lib/metaSignature.js"
+    ]
+  },
+  "runtime": "node",
+  "mount": "modules/channel/whatsapp-cloud",
+  "deps": [],
+  "env": [
+    {
+      "key": "WHATSAPP_TOKEN",
+      "required": true,
+      "description": "Access token del WABA (Graph API), permanente o de sistema. Se genera en developers.facebook.com > tu app > WhatsApp > API Setup."
+    },
+    {
+      "key": "WHATSAPP_PHONE_NUMBER_ID",
+      "required": true,
+      "description": "phone_number_id del número WhatsApp Business asociado al WABA."
+    },
+    {
+      "key": "WHATSAPP_APP_SECRET",
+      "required": true,
+      "description": "App Secret de la app de Meta, usado para verificar la firma X-Hub-Signature-256 del webhook."
+    },
+    {
+      "key": "WHATSAPP_VERIFY_TOKEN",
+      "required": true,
+      "description": "Token arbitrario definido al configurar el webhook en Meta, usado para el challenge GET de verificación."
+    }
+  ],
+  "provides": [
+    "channel.whatsapp"
+  ],
+  "requires": [
+    "chat.reply"
+  ],
+  "compatible_with": [],
+  "gotchas": [
+    "verifyWebhookSignature requiere el cuerpo RAW (Buffer) del request, no el JSON re-serializado — el caller debe desactivar el bodyParser del framework y leer el stream crudo antes de parsear.",
+    "handleVerifyChallenge usa comparación timing-safe (crypto.timingSafeEqual) contra WHATSAPP_VERIFY_TOKEN — strings de largo distinto siempre fallan sin comparar contenido.",
+    "parseInbound solo devuelve mensajes type:'text'; eventos sin messages (status updates, read receipts) o de otros tipos (audio/imagen/documento) devuelven null — el caller decide cómo manejarlos.",
+    "sendText usa Graph API v22.0; Meta versiona el endpoint y puede requerir bump periódico.",
+    "sendText lanza (no retorna ok:false) si Meta responde error — el caller debe envolver en try/catch."
+  ],
+  "status": "extraido-sin-probar"
+}

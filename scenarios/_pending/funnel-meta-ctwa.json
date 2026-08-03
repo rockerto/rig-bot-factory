@@ -1,0 +1,18 @@
+{
+  "scenario": "funnel-meta-ctwa",
+  "description": "Funnel Meta CTWA → WhatsApp con FSM de captura, agenda con lock y suscripción recurrente. Arquetipo rig-funnel. [PENDIENTE: módulos aún no extraídos al catálogo — mover a scenarios/ cuando gen-catalog los liste]",
+  "slots": {
+    "bot_id": "funnel-meta-ctwa-bot",
+    "brand_name": "Mi Negocio"
+  },
+  "modules": [
+    "base/next-app-router",
+    "channel/whatsapp-cloud",
+    "conversation-engine/sales-guided",
+    "leads/capture-statemachine",
+    "booking/anti-double-lock",
+    "funnel/meta-capi",
+    "payments/mercadopago-recurring",
+    "config/niches"
+  ]
+}

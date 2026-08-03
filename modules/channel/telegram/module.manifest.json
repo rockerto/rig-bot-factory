@@ -1,0 +1,35 @@
+{
+  "$schema": "../../../docs/module-manifest.schema.json",
+  "name": "channel/telegram",
+  "function": "channel",
+  "scenario_fit": [
+    "cualquier bot del ecosistema RIG que necesite notificar/avisar a un usuario por Telegram (resúmenes diarios, alertas, errores)"
+  ],
+  "origin": {
+    "repo": "Rigbot-licit",
+    "paths": [
+      "src/lib/telegram.js"
+    ]
+  },
+  "runtime": "node",
+  "mount": "modules/channel/telegram",
+  "deps": [],
+  "env": [
+    {
+      "key": "TELEGRAM_BOT_TOKEN",
+      "required": true,
+      "description": "Token del bot de Telegram (BotFather). Se usa para construir la URL de la Bot API en cada llamada."
+    }
+  ],
+  "provides": [
+    "channel.telegram"
+  ],
+  "requires": [],
+  "gotchas": [
+    "parse_mode Markdown con nombres/textos externos que traen *, _, [, ] o ` produce un 400 silencioso (\"can't parse entities\") — este módulo siempre envía HTML y el caller debe escapar con escapeHtml() el texto interpolado",
+    "si Telegram igual rechaza el HTML por entidades mal formadas, sendMessage reintenta automáticamente el mismo trozo sin parse_mode (texto plano) antes de fallar — perder negritas es aceptable, perder el aviso no",
+    "límite duro de la Bot API es 4096 caracteres; chunkMessage corta en 4000 por defecto para no cortar una entidad HTML justo en el borde, y siempre corta en saltos de línea, nunca a mitad de una entidad",
+    "TELEGRAM_BOT_TOKEN se lee en cada llamada (lazy), no en require() — require() del módulo sin la env var seteada no debe lanzar"
+  ],
+  "status": "extraido-sin-probar"
+}

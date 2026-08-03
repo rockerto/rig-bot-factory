@@ -1,0 +1,15 @@
+{
+  "scenario": "agente-tramites",
+  "description": "Agente de trámites/asesoría multi-paso con LangGraph. Arquetipo rigbot-tax. [PENDIENTE: módulos aún no extraídos al catálogo — mover a scenarios/ cuando gen-catalog los liste]",
+  "slots": {
+    "bot_id": "agente-tramites-bot",
+    "brand_name": "Mi Negocio"
+  },
+  "modules": [
+    "base/python-fastapi",
+    "conversation-engine/graph-multiagent",
+    "rag/circulares-first",
+    "safety/masking-reversible",
+    "auth/whitelist-rbac"
+  ]
+}

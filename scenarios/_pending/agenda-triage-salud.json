@@ -1,0 +1,16 @@
+{
+  "scenario": "agenda-triage-salud",
+  "description": "Agenda + triage no clínico (salud) con guardrails y PII. [PENDIENTE: módulos aún no extraídos al catálogo — mover a scenarios/ cuando gen-catalog los liste]",
+  "slots": {
+    "bot_id": "agenda-triage-salud-bot",
+    "brand_name": "Mi Negocio"
+  },
+  "modules": [
+    "base/next-app-router",
+    "channel/whatsapp-cloud",
+    "conversation-engine/sales-guided",
+    "booking/anti-double-lock",
+    "safety/domain-guardrail",
+    "safety/pii-filter"
+  ]
+}

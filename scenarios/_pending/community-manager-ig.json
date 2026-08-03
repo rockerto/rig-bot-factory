@@ -1,0 +1,15 @@
+{
+  "scenario": "community-manager-ig",
+  "description": "Community manager social IA en Instagram. Arquetipo riona (experimental, riesgo de ban). [PENDIENTE: módulos aún no extraídos al catálogo — mover a scenarios/ cuando gen-catalog los liste]",
+  "slots": {
+    "bot_id": "community-manager-ig-bot",
+    "brand_name": "Mi Negocio"
+  },
+  "modules": [
+    "base/node-serverless",
+    "conversation-engine/persona-social",
+    "channel/instagram",
+    "config/character",
+    "doc-pipeline/content-ingest"
+  ]
+}

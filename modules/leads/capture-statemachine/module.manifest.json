@@ -1,0 +1,47 @@
+{
+  "$schema": "../../../docs/module-manifest.schema.json",
+  "name": "leads/capture-statemachine",
+  "function": "leads",
+  "scenario_fit": [
+    "Bot conversacional que necesita ofrecer captura de lead (nombre + contacto) sin depender del criterio del LLM turno a turno",
+    "Canal WhatsApp/widget con detectores deterministas de urgencia, número equivocado, fuera de zona, RUT y opt-out (STOP) antes de pasarle el mensaje al LLM",
+    "Funnel que debe reabrir la captura si el usuario declina primero pero luego expresa intención de compra explícita"
+  ],
+  "origin": {
+    "repo": "rig-funnel",
+    "paths": [
+      "src/lib/capture/machine.ts",
+      "src/lib/capture/detectors.ts"
+    ]
+  },
+  "runtime": "nextjs",
+  "mount": "modules/leads/capture-statemachine",
+  "deps": [],
+  "env": [],
+  "slots": {
+    "descripcion": "El caller mapea su sesión real a CaptureSession y pasa CaptureTenant (branding mínimo) en cada llamada a offerCapture/step. copy es opcional: solo se sobreescriben los templates que se quieran cambiar, el resto cae al default neutro.",
+    "copy": {
+      "type": "object",
+      "required": false,
+      "description": "Partial<CaptureCopy> — sobreescribe uno o más templates de mensaje (offer, declined, askName, nameRetry, contactPrompt, consentAccepted, consentDeclined, done, purchaseIntentReopen). Placeholders soportados: {business}, {goal}, {name}. Default: DEFAULT_CAPTURE_COPY (src/copy.ts)."
+    }
+  },
+  "provides": [
+    "leads.capture.fsm"
+  ],
+  "requires": [
+    "config.get"
+  ],
+  "compatible_with": [],
+  "gotchas": [
+    "La oferta de captura se hace UNA sola vez (`offered`); si el usuario declina, la máquina pasa a `declined` y no vuelve a ofrecer proactivamente — evita el acoso que degrada la calidad del número en WhatsApp/Meta",
+    "`declined` no es un estado final: si el usuario expresa intención de compra explícita después (detectPurchaseIntent), la captura se reabre en `awaiting_name`. Un 'ok/sí' suelto NO reabre — es ambiguo tras un declive y reabrir con eso sería spamear",
+    "El consentimiento de marketing es opt-in explícito: un 'no' en `awaiting_consent` NO aborta la captura, solo marca `consent.marketing=false` y sigue pidiendo el mensaje — la captura del lead y el consentimiento de marketing son cosas distintas",
+    "detectOptOut (STOP/'no me escriban más') existe para que el caller corte el canal por completo — sin esto Meta degrada la calidad del número por reportes de spam (lección repetida en el ecosistema Rigbot)",
+    "extractRut descarta candidatos que parezcan teléfono chileno: 9 dígitos seguidos sin puntuación que empiecen con 9 o 56 se tratan como fono, no RUT, aunque el dígito verificador calce",
+    "Los detectores normalizan con NFD + strip de diacríticos antes de matchear (es-CL informal: 'si', 'sip', 'ya', 'dale', 'altiro') — no dependen de tildes bien escritas",
+    "La máquina es puramente funcional (session in → session out + actions): no persiste nada ni llama red. El caller es responsable de guardar el lead cuando recibe la acción `save`, incluso si falla la notificación posterior",
+    "En `awaiting_contact`, si el texto no matchea EMAIL_RE se asume que el mismo teléfono del canal sirve (toE164(session.phone)) — módulos que no tengan un teléfono de canal real (ej. widget web sin WhatsApp) deben pasar un `phone` de sesión coherente o forzar siempre el flujo de email"
+  ],
+  "status": "extraido-sin-probar"
+}

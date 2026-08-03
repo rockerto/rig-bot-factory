@@ -1,0 +1,18 @@
+{
+  "scenario": "rag-municipal",
+  "description": "RAG normativo municipal con guardrails. [PENDIENTE: módulos aún no extraídos al catálogo — mover a scenarios/ cuando gen-catalog los liste]",
+  "slots": {
+    "bot_id": "rag-municipal-bot",
+    "brand_name": "Mi Negocio"
+  },
+  "modules": [
+    "base/next-app-router",
+    "widget/embed-core",
+    "conversation-engine/rag-restricted",
+    "rag/pinecone-retriever",
+    "safety/pii-filter",
+    "safety/safe-fallback",
+    "safety/domain-guardrail",
+    "session/firestore-store"
+  ]
+}

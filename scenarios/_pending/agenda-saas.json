@@ -1,0 +1,15 @@
+{
+  "scenario": "agenda-saas",
+  "description": "Agenda SaaS standalone multi-tenant con OAuth Google. [PENDIENTE: módulos aún no extraídos al catálogo — mover a scenarios/ cuando gen-catalog los liste]",
+  "slots": {
+    "bot_id": "agenda-saas-bot",
+    "brand_name": "Mi Negocio"
+  },
+  "modules": [
+    "base/next-app-router",
+    "booking/standalone-service",
+    "auth/nextauth-google",
+    "notifications/email-resend",
+    "leads/rigflow-emitter"
+  ]
+}

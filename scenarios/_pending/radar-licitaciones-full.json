@@ -1,0 +1,19 @@
+{
+  "scenario": "radar-licitaciones-full",
+  "description": "Radar de licitaciones + RAG + motor de postulación. Arquetipo rigbot-licit. [PENDIENTE: módulos aún no extraídos al catálogo — mover a scenarios/ cuando gen-catalog los liste]",
+  "slots": {
+    "bot_id": "radar-licitaciones-full-bot",
+    "brand_name": "Mi Negocio"
+  },
+  "modules": [
+    "base/node-serverless",
+    "funnel/daily-radar",
+    "rag/ingestion",
+    "rag/rag-generate",
+    "doc-pipeline/chunker",
+    "doc-pipeline/ocr",
+    "doc-pipeline/doc-generator",
+    "channel/telegram",
+    "config/plan-limits"
+  ]
+}

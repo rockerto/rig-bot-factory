@@ -1,0 +1,44 @@
+{
+  "$schema": "../../../docs/module-manifest.schema.json",
+  "name": "leads/capture-simple",
+  "function": "leads",
+  "scenario_fit": [
+    "cualquier bot que deba capturar nombre/contacto/consulta de un prospecto dentro de la conversación, sin panel humano en vivo",
+    "bot que necesita degradar con gracia (log estructurado) cuando el cliente aún no tiene Firestore configurado"
+  ],
+  "origin": {
+    "repo": "rigbot-deepseek (lib/chat_modules/lead_manager.js) + rigbot-zero y rigbot-product (pages/api/chat.js, máquina de estados leadCapture)",
+    "paths": [
+      "lib/chat_modules/lead_manager.js",
+      "pages/api/chat.js"
+    ]
+  },
+  "runtime": "node",
+  "mount": "modules/leads/capture-simple",
+  "deps": [],
+  "env": [],
+  "slots": {
+    "descripcion": "Los textos del flujo de captura son opcionales — sin overrides, detectAndCapture() usa DEFAULT_PROMPTS (español chileno profesional, sin nombre de marca).",
+    "prompts": {
+      "type": "object",
+      "required": false,
+      "description": "Override parcial de { offer, askName, askContact, askMessage, confirmation, declined }. Placeholders soportados: {userName}."
+    }
+  },
+  "provides": [
+    "leads.capture"
+  ],
+  "requires": [],
+  "compatible_with": [
+    "auth/firebase-admin"
+  ],
+  "gotchas": [
+    "detectAndCapture() es pura y síncrona: no hace I/O ni conoce Firestore. La única función con efectos es persistLead(), y sigue siendo sin credenciales seguro (require lazy con try/catch de modules/auth/firebase-admin, vía la ruta relativa que asume el layout ensamblado modules/<funcion>/<nombre>/, no el layout del monorepo factory).",
+    "sin clientId o sin auth/firebase-admin configurado, persistLead() degrada a console.log('[LEAD]', JSON) — esto es el comportamiento esperado (demo/onboarding), no un error a silenciar.",
+    "el módulo NO decide CUÁNDO ofrecer la captura (eso depende de heurísticas de turno/calendario que viven en el conversation-engine); el caller arranca el flujo escribiendo state.step = STEPS.OFFERED (o directo AWAITING_NAME) y usa DEFAULT_PROMPTS.offer como texto de la oferta.",
+    "parseIntelligentLeadData es heurística por regex (sin LLM), heredada tal cual del origen: el regex de teléfono asume formato chileno (+56 9 XXXX XXXX) y el de nombre solo despeja 3 prefijos ('soy ', 'me llamo ', 'mi nombre es'); un mensaje como 'soy Ana, mi teléfono es 987654321' captura el teléfono pero arrastra el resto de la frase como nombre — limitación conocida del origen, no introducida en la extracción.",
+    "en el paso 'offered', una respuesta ambigua (ni afirmativa, ni negativa, ni con nombre/contacto detectable) mueve el estado a POSTPONED con capturing:false y prompt:null — el caller debe entonces tratar ese mensaje como consulta general (igual que el original, que delegaba a isCalendarQuery/LLM antes de decidir posponer; esa señal externa no se portó porque pertenece a otros módulos).",
+    "el objeto lead que retorna detectAndCapture al completar AWAITING_MESSAGE no se persiste solo — el caller debe invocar persistLead(lead, { clientId }) explícitamente."
+  ],
+  "status": "extraido-sin-probar"
+}

@@ -1,0 +1,16 @@
+{
+  "scenario": "canal-voz",
+  "description": "Canal de voz / control por voz. Arquetipo Rigbot-voice (experimental). [PENDIENTE: módulos aún no extraídos al catálogo — mover a scenarios/ cuando gen-catalog los liste]",
+  "slots": {
+    "bot_id": "canal-voz-bot",
+    "brand_name": "Mi Negocio"
+  },
+  "modules": [
+    "base/python-fastapi",
+    "voice/stt-whisper",
+    "voice/tts",
+    "conversation-engine/nl-to-command",
+    "voice/system-controller",
+    "voice/bridge-core"
+  ]
+}

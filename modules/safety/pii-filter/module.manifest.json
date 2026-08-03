@@ -1,0 +1,32 @@
+{
+  "$schema": "../../../docs/module-manifest.schema.json",
+  "name": "safety/pii-filter",
+  "function": "safety",
+  "scenario_fit": [
+    "cualquier bot que reciba texto libre de usuarios y deba evitar que RUT/email/teléfono chileno lleguen al LLM o queden persistidos en logs/conversaciones",
+    "compliance con leyes de datos personales (minimización de datos) cuando el bot no necesita el dato crudo para operar, solo saber que existe"
+  ],
+  "origin": {
+    "repo": "rigbot-job",
+    "paths": [
+      "apps/api/src/lib/security/pii_filter.ts"
+    ]
+  },
+  "runtime": "nextjs",
+  "mount": "modules/safety/pii-filter",
+  "deps": [],
+  "env": [],
+  "provides": [
+    "safety.pii"
+  ],
+  "requires": [],
+  "compatible_with": [],
+  "gotchas": [
+    "sanitizePii() NUNCA persiste el valor original — PiiMatch.original existe solo para que el caller decida loguear un evento de auditoría (ej. 'se detectó un RUT') sin persistir el RUT en sí; si el caller escribe match.original a una base de datos, reintroduce el riesgo que este módulo existe para evitar.",
+    "los regex usan lookbehind/lookahead negativos para evitar falsos positivos: RUT no confunde con fechas ISO (2026-04-22) porque exige separadores de miles con puntos o 7-8 dígitos seguidos de guión+DV; teléfono no confunde con montos ($12.345) por el lookbehind (?<![\\d$]).",
+    "el RUT sin puntos (formato \\d{7,8}-[dK]) puede solapar con IDs internos de otros sistemas que usen ese mismo patrón (n dígitos + guión + dígito) — si el bot maneja folios/tickets con ese formato, van a sanitizarse como RUT también; no hay forma de distinguirlos solo con regex.",
+    "el orden de sustitución es RUT → email → phone; los placeholders ([RUT_REMOVIDO], etc.) no son re-matcheables por los regex siguientes, así que no hay doble sanitización, pero si se cambia el orden o los placeholders a algo que luzca como email/teléfono, sí podría pasar.",
+    "containsPii() resetea regex.lastIndex antes y después porque los tres regex son globales (flag g) y JS mantiene estado entre llamadas con .test() — omitir el reset produce falsos negativos intermitentes en llamadas sucesivas sobre el mismo regex."
+  ],
+  "status": "extraido-sin-probar"
+}

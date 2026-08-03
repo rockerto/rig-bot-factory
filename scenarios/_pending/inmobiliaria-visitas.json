@@ -1,0 +1,16 @@
+{
+  "scenario": "inmobiliaria-visitas",
+  "description": "Captación inmobiliaria + agenda de visitas con scoring. [PENDIENTE: módulos aún no extraídos al catálogo — mover a scenarios/ cuando gen-catalog los liste]",
+  "slots": {
+    "bot_id": "inmobiliaria-visitas-bot",
+    "brand_name": "Mi Negocio"
+  },
+  "modules": [
+    "base/next-app-router",
+    "channel/whatsapp-cloud",
+    "leads/capture-statemachine",
+    "leads/scoring",
+    "booking/calendar-basic",
+    "dashboard/lead-pipeline"
+  ]
+}

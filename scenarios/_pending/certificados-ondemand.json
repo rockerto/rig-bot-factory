@@ -1,0 +1,15 @@
+{
+  "scenario": "certificados-ondemand",
+  "description": "Emisión de certificados/documentos on-demand con folio y roles. [PENDIENTE: módulos aún no extraídos al catálogo — mover a scenarios/ cuando gen-catalog los liste]",
+  "slots": {
+    "bot_id": "certificados-ondemand-bot",
+    "brand_name": "Mi Negocio"
+  },
+  "modules": [
+    "base/next-app-router",
+    "doc-pipeline/pdf-certificates",
+    "doc-pipeline/doc-generator",
+    "auth/role-matrix",
+    "dashboard/admin-panel"
+  ]
+}

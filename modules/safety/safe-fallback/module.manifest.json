@@ -1,0 +1,45 @@
+{
+  "$schema": "../../../docs/module-manifest.schema.json",
+  "name": "safety/safe-fallback",
+  "function": "safety",
+  "scenario_fit": [
+    "bot RAG que debe distinguir claramente cuándo su respuesta está bien respaldada por la base de conocimiento versus cuándo el LLM está generando con evidencia débil",
+    "cualquier contexto donde una respuesta sin respaldo suficiente no puede pasar como posición oficial del negocio/institución"
+  ],
+  "origin": {
+    "repo": "rigbot-job",
+    "paths": [
+      "apps/api/src/lib/security/safe_fallback.ts"
+    ]
+  },
+  "runtime": "nextjs",
+  "mount": "modules/safety/safe-fallback",
+  "deps": [],
+  "env": [],
+  "slots": {
+    "descripcion": "threshold y prefixToApply son parámetros de evaluateSafeFallback (no configuración global) — el caller decide en cada llamada, o los deja en los defaults exportados.",
+    "threshold": {
+      "type": "number",
+      "required": false,
+      "default": 0.72,
+      "description": "Similitud RAG mínima (0-1) para considerar la respuesta respaldada. Bajo el umbral se antepone el prefijo. Default heredado del origen: 0.72, calibrado para embeddings de 3072 dimensiones (OpenAI text-embedding-3-large) — con otro modelo de embeddings puede requerir recalibración."
+    },
+    "prefixToApply": {
+      "type": "string",
+      "required": false,
+      "description": "Texto antepuesto a la respuesta cuando applied:true. Default: DEFAULT_SAFE_FALLBACK_PREFIX (genérico, sin nombre de institución/marca)."
+    }
+  },
+  "provides": [
+    "safety.fallback"
+  ],
+  "requires": [],
+  "compatible_with": [],
+  "gotchas": [
+    "el umbral 0.72 es el default heredado del origen (RAG con embeddings de 3072 dimensiones) — es un valor empírico, no una constante universal; con otro modelo de embeddings o dominio hay que recalibrarlo, no asumir que 0.72 sirve siempre.",
+    "evaluateSafeFallback() solo decide y arma el prefijo — no lo inserta en el texto. applySafeFallbackPrefix() es un paso aparte que el caller debe invocar explícitamente después de generar la respuesta del LLM.",
+    "el prefijo se antepone SIEMPRE que applied:true y prefixToApply esté seteado; si el caller pasa prefixToApply:'' (string vacío), applySafeFallbackPrefix no antepone nada (falsy check) aunque applied sea true — no es un bug, pero conviene no confundir 'sin prefijo' con 'fallback no disparado'.",
+    "onEvent es un callback opcional, no una dependencia declarada de otro módulo: el logging/auditoría de estos eventos (severity 'high' en el origen) queda fuera de este módulo — el caller decide dónde registrarlo."
+  ],
+  "status": "extraido-sin-probar"
+}

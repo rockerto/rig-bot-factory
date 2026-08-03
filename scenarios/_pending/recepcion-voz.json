@@ -1,0 +1,15 @@
+{
+  "scenario": "recepcion-voz",
+  "description": "Recepción telefónica PyME por voz con agenda. [PENDIENTE: módulos aún no extraídos al catálogo — mover a scenarios/ cuando gen-catalog los liste]",
+  "slots": {
+    "bot_id": "recepcion-voz-bot",
+    "brand_name": "Mi Negocio"
+  },
+  "modules": [
+    "base/python-fastapi",
+    "voice/vapi-agent",
+    "leads/capture-simple",
+    "booking/calendar-basic",
+    "notifications/email-resend"
+  ]
+}

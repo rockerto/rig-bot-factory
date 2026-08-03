@@ -1,0 +1,18 @@
+{
+  "scenario": "asistente-escolar",
+  "description": "Asistente escolar multi-rol PWA con tutor socrático. Arquetipo Rigbot-class. [PENDIENTE: módulos aún no extraídos al catálogo — mover a scenarios/ cuando gen-catalog los liste]",
+  "slots": {
+    "bot_id": "asistente-escolar-bot",
+    "brand_name": "Mi Negocio"
+  },
+  "modules": [
+    "base/next-app-router",
+    "conversation-engine/socratic-tutor",
+    "rag/pinecone-retriever",
+    "auth/role-matrix",
+    "session/offline-queue",
+    "doc-pipeline/doc-generator",
+    "doc-pipeline/pdf-certificates",
+    "notifications/multichannel"
+  ]
+}

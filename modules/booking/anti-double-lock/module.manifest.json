@@ -1,0 +1,75 @@
+{
+  "$schema": "../../../docs/module-manifest.schema.json",
+  "name": "booking/anti-double-lock",
+  "function": "booking",
+  "scenario_fit": [
+    "Bot con agenda propia (no Google Calendar) que necesita calcular huecos libres a partir de un horario de atención + citas ya guardadas en el store del bot",
+    "Negocio con alto tráfico simultáneo de reservas por WhatsApp/widget donde dos clientes pueden pedir el mismo hueco casi a la vez y hace falta una segunda capa de lock atómico, no solo el chequeo de disponibilidad",
+    "Dashboard del negocio que necesita forzar una cita fuera de grilla (ej. urgencia) sin romper el anti-solape"
+  ],
+  "origin": {
+    "repo": "rig-funnel",
+    "paths": [
+      "src/lib/agenda/availability.ts",
+      "src/lib/agenda/booking.ts"
+    ]
+  },
+  "runtime": "nextjs",
+  "mount": "modules/booking/anti-double-lock",
+  "deps": [],
+  "env": [],
+  "slots": {
+    "descripcion": "No hay slots de branding aquí: horario, anticipación y timezone se pasan como AgendaConfig al invocar availableSlots/bookSlot/nextSlots, con DEFAULT_AGENDA (exportado) como plantilla de defaults blancos que el assembler puede clonar y ajustar por cliente.",
+    "default_agenda": {
+      "type": "object",
+      "required": false,
+      "default": {
+        "enabled": false,
+        "slotMinutes": 30,
+        "bufferMinutes": 0,
+        "minNoticeHours": 2,
+        "horizonDays": 14,
+        "hours": {
+          "1": [
+            "09:00-18:00"
+          ],
+          "2": [
+            "09:00-18:00"
+          ],
+          "3": [
+            "09:00-18:00"
+          ],
+          "4": [
+            "09:00-18:00"
+          ],
+          "5": [
+            "09:00-18:00"
+          ],
+          "6": [],
+          "0": []
+        },
+        "blockedDates": [],
+        "timezone": "America/Santiago"
+      },
+      "description": "Plantilla de AgendaConfig por cliente (horario L-V 09-18, sin buffer, 2h de anticipación, 14 días de horizonte, timezone Chile continental). El assembler la clona y sobreescribe por cliente antes de guardarla en su config."
+    }
+  },
+  "provides": [
+    "booking.slots.locked",
+    "booking.reserve.locked"
+  ],
+  "requires": [
+    "config.get"
+  ],
+  "compatible_with": [],
+  "gotchas": [
+    "DST Chile: zonedToUtc resuelve el offset real de la timezone en cada fecha por iteración sobre Intl.DateTimeFormat (hasta 3 pasadas), NO un offset fijo -4/-3 hardcodeado — necesario porque la ley de horario de verano vigente en Chile ha cambiado varias veces y un offset fijo se rompe en el cambio de hora.",
+    "Doble capa anti-doble-reserva: (1) bookSlot valida solape POR RANGO contra store.listAppointments antes de intentar guardar, (2) store.bookAppointment (implementación del driver, no incluida en este módulo) debe garantizar atomicidad real vía create-only del doc-slot — sin esa segunda capa, dos requests casi simultáneos pueden pasar ambos el chequeo (1) y duplicar la cita (probado con 409 en rig-funnel).",
+    "El solape se calcula por RANGO (startMs < endAt && endMs > startAt), no por igualdad de instante — dos citas de distinta duración que se pisan parcialmente también se rechazan.",
+    "input.source distingue 'bot' (solo puede reservar huecos que availableSlots ofreció, valida con isSlotFree) de 'dashboard' (puede forzar un instante fuera de grilla, siempre que no solape una cita existente).",
+    "listAppointments se consulta desde -12h respecto a `now`: una cita que empezó antes pero cuyo endAt cae dentro de la ventana igual debe considerarse para el solape.",
+    "BookingStore/BookingTenant son subsets mínimos del Store/TenantConfig reales del bot — el driver de persistencia (Firestore u otro) y la resolución de tenant completo quedan fuera de este módulo; solo se requieren listAppointments y bookAppointment.",
+    "config.get en requires es el contrato de resolución de config por cliente (módulo config/*) — este módulo no lo invoca directo, recibe el AgendaConfig ya resuelto como parámetro; se declara como requires porque el assembler necesita ese módulo montado para poblar tenant.agenda antes de llamar a bookSlot/nextSlots."
+  ],
+  "status": "extraido-sin-probar"
+}

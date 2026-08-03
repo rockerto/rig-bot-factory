@@ -1,0 +1,56 @@
+{
+  "$schema": "../../../docs/module-manifest.schema.json",
+  "name": "widget/citizen-buttons",
+  "function": "widget",
+  "scenario_fit": [
+    "bot de consulta ciudadana (gov) que quiere ofrecer preguntas frecuentes como chips clickeables antes de abrir el chat libre",
+    "cualquier bot que necesite un widget embebible con burbuja + botones de consulta configurables por cliente sin tocar código"
+  ],
+  "origin": {
+    "repo": "rig-bot-factory/widget-embed-core + patron rigbot-gov",
+    "paths": [
+      "modules/widget/embed-core/src/widget-core.js"
+    ]
+  },
+  "runtime": "node",
+  "mount": "modules/widget/citizen-buttons",
+  "deps": [],
+  "env": [],
+  "slots": {
+    "descripcion": "bot_id y brand_name los declara el módulo base (bot.config.json compartido); mismos slots de theming/copy que widget/embed-core (welcome_message, whatsapp_number) más el propio de este módulo (buttons_json). color primario y buttons también pueden sobreescribirse por request vía ?color=#rrggbb y ?buttons=<json urlencoded>.",
+    "welcome_message": {
+      "type": "string",
+      "required": false,
+      "default": "Hola 👋 ¿En qué puedo ayudarte hoy?",
+      "description": "primer mensaje que muestra el bot al abrir la ventana de chat."
+    },
+    "whatsapp_number": {
+      "type": "string",
+      "required": false,
+      "default": "",
+      "description": "número E.164 sin '+' para la burbuja opcional de WhatsApp. Vacío = burbuja no se muestra."
+    },
+    "buttons_json": {
+      "type": "string",
+      "required": false,
+      "description": "JSON array de {label, query} con las consultas ciudadanas predefinidas, ej. [{\"label\":\"Horarios de atención\",\"query\":\"¿Cuáles son los horarios de atención?\"}]. Se muestran como chips sobre el input y se colapsan tras el primer mensaje. Puede sobreescribirse por request vía ?buttons=."
+    }
+  },
+  "provides": [
+    "widget.embed.buttons"
+  ],
+  "requires": [
+    "http.api"
+  ],
+  "compatible_with": [],
+  "gotchas": [
+    "config.buttons se resuelve en widgetHandler (request-time): ?buttons=<json urlencoded> gana sobre el slot buttons_json si ambos están presentes — permite override puntual (ej. landing/campaña) sin editar bot.config.json.",
+    "parseButtons() nunca lanza: JSON inválido, no-array, o items sin label/query string caen a [] o se filtran en silencio; el widget funciona igual sin chips si la config viene malformada.",
+    "máximo 8 chips (MAX_BUTTONS) y truncado de label a 80 chars / query a 300 chars — evita que un buttons_json gigante infle el bundle o rompa el layout.",
+    "los chips se renderizan con textContent (no innerHTML) para que label no pueda inyectar HTML/CSS arbitrario aunque venga de config no confiable.",
+    "buttonsCollapsed es estado de sesión de la ventana de chat: se resetea a false cada vez que openChatWindow() reabre (igual que conversationHistory) — los chips reaparecen en una sesión nueva, no persisten colapsados entre aperturas.",
+    "clickear un chip llama a sendMessage(item.query) tal cual — mismo POST a /api/chat, mismo historial y mismo estado 'cargando' (dots) que un mensaje tipeado; el backend no distingue origen del mensaje.",
+    "el resto de la arquitectura (bubbles, modal WhatsApp, lectura de bot.config.json, apiUrl derivada de x-forwarded-proto) es idéntica a widget/embed-core — este módulo es una síntesis nueva, no depende de embed-core en runtime (deps: [] y sin require cruzado entre módulos)."
+  ],
+  "status": "extraido-sin-probar"
+}

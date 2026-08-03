@@ -1,0 +1,39 @@
+{
+  "$schema": "../../../docs/module-manifest.schema.json",
+  "name": "doc-pipeline/chunker",
+  "function": "doc-pipeline",
+  "scenario_fit": [
+    "pipeline de ingesta RAG que necesita trocear documentos (licitaciones, bases, anexos) en fragmentos con overlap antes de generar embeddings",
+    "extracción de texto digital de PDFs subidos por el usuario, previo a chunking e indexado"
+  ],
+  "origin": {
+    "repo": "Rigbot-licit",
+    "paths": [
+      "src/lib/chunker.js",
+      "src/lib/pdf-parser.js"
+    ]
+  },
+  "runtime": "node",
+  "mount": "modules/doc-pipeline/chunker",
+  "deps": [
+    "pdf-parse@2.4.5"
+  ],
+  "env": [],
+  "slots": {
+    "descripcion": "sin slots propios — maxTokens/overlap se pasan por parámetro en cada llamada a chunkText, no vía config del assembler."
+  },
+  "provides": [
+    "doc.chunk",
+    "doc.pdf-text"
+  ],
+  "requires": [],
+  "gotchas": [
+    "chunkText es char-based, no usa tokenizer real — 'maxTokens' es en realidad un conteo de caracteres (aproximación barata, sin dependencia tiktoken/similares). Si el consumidor necesita respetar límites reales de tokens de un embedding model, debe pasar un maxTokens más conservador (ej. ~3-4 chars por token en español).",
+    "pdf-parse v2 exporta la clase PDFParse (no una función default) — la firma vieja `pdfParse(buffer)` de v1 falla SIEMPRE con 'pdfParse is not a function'. Este módulo ya usa la API v2 correcta (`new PDFParse({ data }).getText()`).",
+    "extractPdfText solo sirve para PDFs con texto digital extraíble. PDFs escaneados (solo imagen) devuelven texto vacío o null — requieren un paso de OCR aparte, NO implementado en este módulo.",
+    "pdf-parse requiere global.DOMMatrix definido (polyfill vacío) antes de importarse en Node sin DOM — el módulo lo setea automáticamente si falta.",
+    "require('pdf-parse') está lazy dentro de extractPdfText, nunca en top-level — importar este módulo sin tener pdf-parse en runtime no lanza hasta que se llama la función.",
+    "chunkText descarta texto de menos de 50 caracteres devolviendo array vacío — es el mismo umbral que traía el origen, pensado para filtrar extracciones vacías o basura de OCR fallido."
+  ],
+  "status": "extraido-sin-probar"
+}

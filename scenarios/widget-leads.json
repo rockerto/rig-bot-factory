@@ -1,0 +1,18 @@
+{
+  "scenario": "widget-leads",
+  "description": "Widget web embebible con chat LLM libre y captura de leads multi-paso. Arquetipo rigbot-zero/deepseek. v1: session/ttl-memory en lugar de session/conversation-log (pendiente de extracción).",
+  "slots": {
+    "bot_id": "widget-leads-bot",
+    "brand_name": "Mi Negocio",
+    "system_prompt": "Eres el asistente virtual del negocio. Responde cordial y breve, en español de Chile."
+  },
+  "modules": [
+    "base/node-serverless",
+    "auth/firebase-admin",
+    "config/client-config",
+    "conversation-engine/llm-single",
+    "leads/capture-simple",
+    "session/ttl-memory",
+    "widget/embed-core"
+  ]
+}

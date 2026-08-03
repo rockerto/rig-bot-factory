@@ -1,0 +1,116 @@
+{
+  "$schema": "../../../docs/module-manifest.schema.json",
+  "name": "booking/calendar-basic",
+  "function": "booking",
+  "scenario_fit": [
+    "Bot que agenda citas/horas sobre un Google Calendar del cliente (clínica, taller, servicio con turnos)",
+    "Widget o canal WhatsApp que necesita ofrecer horarios disponibles y confirmar la reserva sin panel humano",
+    "Cancelación de una cita ya agendada dado su eventId de Google Calendar"
+  ],
+  "origin": {
+    "repo": "rigbot-2.5 (apps/api/lib/chat_modules) + rigbot-deepseek (lib/chat_modules)",
+    "paths": [
+      "apps/api/lib/chat_modules/calendar_client_provider.js",
+      "apps/api/lib/chat_modules/slot_availability_calculator.js",
+      "apps/api/lib/chat_modules/calendar_writer.js",
+      "apps/api/lib/chat_modules/cancellation.js",
+      "lib/chat_modules/date_time_parser.js",
+      "lib/chat_modules/dateTimeUtils.js"
+    ]
+  },
+  "runtime": "node",
+  "mount": "modules/booking/calendar-basic",
+  "deps": [
+    "googleapis@105.0.0"
+  ],
+  "env": [
+    {
+      "key": "GOOGLE_CLIENT_ID",
+      "required": true,
+      "description": "OAuth2 client ID de la app Google Cloud con Calendar API habilitada (Google Cloud Console → Credentials)"
+    },
+    {
+      "key": "GOOGLE_CLIENT_SECRET",
+      "required": true,
+      "description": "OAuth2 client secret de la misma app Google Cloud"
+    },
+    {
+      "key": "GOOGLE_REDIRECT_URI",
+      "required": false,
+      "description": "Redirect URI OAuth2 configurada en Google Cloud Console; solo necesaria si se usa el flujo de consentimiento"
+    },
+    {
+      "key": "GOOGLE_REFRESH_TOKEN",
+      "required": false,
+      "description": "Refresh token fallback para un calendario compartido/default. Clientes con su propio calendario pasan sus tokens vía config.auth (ver slots) en cada llamada"
+    }
+  ],
+  "slots": {
+    "descripcion": "Config runtime que recibe cada función en el parámetro `config`. calendar_id/timezone/working_hours/slot_minutes se resuelven con defaults blancos; auth permite tokens OAuth2 por cliente en vez del refresh token compartido de env.",
+    "calendar_id": {
+      "type": "string",
+      "required": true,
+      "description": "ID del calendario de Google Calendar del cliente (su email de calendario, o 'primary' si es el calendario default de la cuenta autenticada)"
+    },
+    "timezone": {
+      "type": "string",
+      "required": false,
+      "default": "America/Santiago",
+      "description": "IANA timezone usada para interpretar horario laboral y formatear los slots"
+    },
+    "working_hours": {
+      "type": "object",
+      "required": false,
+      "default": {
+        "start": "09:00",
+        "end": "18:00"
+      },
+      "description": "Por día de semana: { monday: {enabled, start, end}, ... }. Si un día no está definido, aplica el default 09:00-18:00 todos los días"
+    },
+    "slot_minutes": {
+      "type": "number",
+      "required": false,
+      "default": 30,
+      "description": "Duración de cada turno/slot en minutos"
+    },
+    "concurrent_slots": {
+      "type": "number",
+      "required": false,
+      "default": 1,
+      "description": "Cupos que pueden coexistir en el mismo horario (ej. taller con varios elevadores). 1 = un evento bloquea el slot completo"
+    },
+    "blocked_dates": {
+      "type": "array",
+      "required": false,
+      "description": "Lista de fechas 'YYYY-MM-DD' cerradas (feriados, vacaciones) aunque el día de semana esté habilitado"
+    },
+    "appointment_id_prefix": {
+      "type": "string",
+      "required": false,
+      "default": "BK",
+      "description": "Prefijo del ID legible que se genera por cita (ej. 'BK-A1B2-345'), usado también para ubicar la cita en la description del evento al cancelar"
+    },
+    "auth": {
+      "type": "object",
+      "required": false,
+      "description": "Override por cliente: { clientId, clientSecret, redirectUri, refreshToken } o { tokens: {...} } con credenciales OAuth2 completas. Si se omite, se usan las env vars compartidas"
+    }
+  },
+  "provides": [
+    "booking.slots",
+    "booking.reserve"
+  ],
+  "requires": [
+    "config.get"
+  ],
+  "compatible_with": [],
+  "gotchas": [
+    "Usar SIEMPRE calendar.events.list con timeMin/timeMax/singleEvents para calcular ocupación — NUNCA calendar.freebusy.query: el scope calendar.events no cubre freebusy y no expone eventos cancelados de forma confiable (lección repetida en todo el ecosistema RIG)",
+    "Chile puede tener DST según la ley vigente al año del deploy — la conversión de horario usa el offset real que Intl/tz database calcula para esa fecha, no un offset fijo -4/-3 hardcodeado",
+    "Eventos timed (con dateTime) de duración >= 24h se descartan como banners multi-día — algunos eventos 'all-day' largos llegan con dateTime en vez de date y bloquearían el día completo si no se filtran",
+    "createAppointment reconsulta events.list justo antes de insertar (anti race-condition) — dos usuarios pidiendo el mismo slot casi simultáneo no deben producir doble-booking",
+    "El appointmentId generado va al inicio de la description del evento entre corchetes (ej. '[BK-A1B2-345]'); cancelAppointment de este módulo espera el eventId de Google ya resuelto — la búsqueda por nombre/teléfono del origen (cancellation.js findAppointment) no se extrajo: es responsabilidad del módulo/canal que resuelve identidad del lead antes de cancelar",
+    "parseDateTime es puramente léxico: no valida contra horario laboral real ni límites de días a futuro — esas reglas de negocio viven en getAvailableSlots (working_hours/blocked_dates) y en el caller, no en el parser"
+  ],
+  "status": "extraido-sin-probar"
+}

@@ -1,0 +1,17 @@
+{
+  "scenario": "tramites-gov",
+  "description": "Trámites gubernamentales paso-a-paso con guardrails. [PENDIENTE: módulos aún no extraídos al catálogo — mover a scenarios/ cuando gen-catalog los liste]",
+  "slots": {
+    "bot_id": "tramites-gov-bot",
+    "brand_name": "Mi Negocio"
+  },
+  "modules": [
+    "base/python-fastapi",
+    "conversation-engine/graph-multiagent",
+    "rag/pinecone-retriever",
+    "safety/pii-filter",
+    "safety/iron-muzzle",
+    "session/firestore-store",
+    "widget/embed-core"
+  ]
+}

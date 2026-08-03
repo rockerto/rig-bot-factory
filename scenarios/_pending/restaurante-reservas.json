@@ -1,0 +1,16 @@
+{
+  "scenario": "restaurante-reservas",
+  "description": "Restaurante: reservas + promos por WhatsApp. [PENDIENTE: módulos aún no extraídos al catálogo — mover a scenarios/ cuando gen-catalog los liste]",
+  "slots": {
+    "bot_id": "restaurante-reservas-bot",
+    "brand_name": "Mi Negocio"
+  },
+  "modules": [
+    "base/node-serverless",
+    "channel/whatsapp-cloud",
+    "conversation-engine/sales-guided",
+    "booking/anti-double-lock",
+    "payments/promo",
+    "leads/capture-simple"
+  ]
+}

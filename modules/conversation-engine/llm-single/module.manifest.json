@@ -1,0 +1,63 @@
+{
+  "$schema": "../../../docs/module-manifest.schema.json",
+  "name": "conversation-engine/llm-single",
+  "function": "conversation-engine",
+  "scenario_fit": [
+    "atención básica libre-creativa sin restricciones de dominio",
+    "widget de captura de leads con conversación abierta"
+  ],
+  "origin": {
+    "repo": "rigbot-deepseek + rigbot-zero",
+    "paths": [
+      "lib/chat_modules/deepseek_handler.js",
+      "lib/chat_modules/openai_handler.js"
+    ]
+  },
+  "runtime": "node",
+  "mount": "modules/conversation-engine/llm-single",
+  "deps": [
+    "openai@4.97.0"
+  ],
+  "env": [
+    {
+      "key": "LLM_PROVIDER",
+      "required": false,
+      "description": "openai | deepseek. Default openai."
+    },
+    {
+      "key": "LLM_MODEL",
+      "required": false,
+      "description": "Modelo a usar. Default gpt-4o-mini."
+    },
+    {
+      "key": "OPENAI_API_KEY",
+      "required": false,
+      "description": "Requerida si LLM_PROVIDER=openai (default). https://platform.openai.com/api-keys"
+    },
+    {
+      "key": "DEEPSEEK_API_KEY",
+      "required": false,
+      "description": "Requerida si LLM_PROVIDER=deepseek. https://platform.deepseek.com/api_keys"
+    }
+  ],
+  "slots": {
+    "descripcion": "config que el assembler inyecta vía config.get, consumida como config.systemPrompt/model/temperature/maxTokens"
+  },
+  "provides": [
+    "chat.reply"
+  ],
+  "requires": [
+    "config.get"
+  ],
+  "compatible_with": [],
+  "gotchas": [
+    "Sin guardrails: es el tier libre-creativo. Para dominio restringido usar conversation-engine/rag-restricted.",
+    "El system prompt completo (incluyendo branding, precios, dirección, etc.) lo arma el módulo config antes de llamar reply(); este módulo solo concatena config.systemPrompt como mensaje system.",
+    "DeepSeek usa la misma API compatible OpenAI cambiando baseURL a https://api.deepseek.com/v1 — un solo cliente OpenAI SDK sirve para ambos proveedores.",
+    "maxHistoryLength default 10 mensajes (recorta el historial antes de enviarlo, igual que los handlers originales).",
+    "temperature default 0.6 y max_tokens default 250 heredados de producción (zero/deepseek) — ajustables vía config.",
+    "El cliente del SDK se inicializa lazy en la primera llamada a reply(), nunca en require-time — require() sin env vars no lanza.",
+    "Si falta la API key del proveedor activo, reply() devuelve un string de disculpa en vez de lanzar excepción (igual que el comportamiento original en producción)."
+  ],
+  "status": "extraido-sin-probar"
+}

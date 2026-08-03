@@ -1,0 +1,20 @@
+{
+  "scenario": "reservas-whatsapp",
+  "description": "Atención por WhatsApp con agenda Google Calendar y captura de leads. Arquetipo rigbot-2.5. v1: conversation-engine/llm-single en lugar de sales-guided (runtime nextjs), sin email-resend ni mercadopago-oneoff (pendientes de extracción).",
+  "slots": {
+    "bot_id": "reservas-whatsapp-bot",
+    "brand_name": "Mi Negocio",
+    "system_prompt": "Eres el asistente de reservas del negocio. Ayuda a agendar horas, responde en español de Chile, breve y cordial.",
+    "calendar_id": "primary"
+  },
+  "modules": [
+    "base/node-serverless",
+    "auth/firebase-admin",
+    "config/client-config",
+    "conversation-engine/llm-single",
+    "channel/whatsapp-cloud",
+    "booking/calendar-basic",
+    "leads/capture-simple",
+    "session/ttl-memory"
+  ]
+}

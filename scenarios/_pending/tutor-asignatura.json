@@ -1,0 +1,15 @@
+{
+  "scenario": "tutor-asignatura",
+  "description": "Tutor socrático por asignatura (venta directa a colegio). [PENDIENTE: módulos aún no extraídos al catálogo — mover a scenarios/ cuando gen-catalog los liste]",
+  "slots": {
+    "bot_id": "tutor-asignatura-bot",
+    "brand_name": "Mi Negocio"
+  },
+  "modules": [
+    "base/next-app-router",
+    "conversation-engine/socratic-tutor",
+    "rag/pinecone-retriever",
+    "auth/role-matrix",
+    "dashboard/academic"
+  ]
+}

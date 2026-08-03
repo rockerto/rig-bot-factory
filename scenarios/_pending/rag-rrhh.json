@@ -1,0 +1,16 @@
+{
+  "scenario": "rag-rrhh",
+  "description": "RAG de RRHH interno (reglamento/beneficios) con acceso restringido. [PENDIENTE: módulos aún no extraídos al catálogo — mover a scenarios/ cuando gen-catalog los liste]",
+  "slots": {
+    "bot_id": "rag-rrhh-bot",
+    "brand_name": "Mi Negocio"
+  },
+  "modules": [
+    "base/next-app-router",
+    "widget/embed-core",
+    "conversation-engine/rag-restricted",
+    "rag/pinecone-retriever",
+    "safety/pii-filter",
+    "auth/whitelist-rbac"
+  ]
+}

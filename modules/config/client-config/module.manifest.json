@@ -1,0 +1,50 @@
+{
+  "$schema": "../../../docs/module-manifest.schema.json",
+  "name": "config/client-config",
+  "function": "config",
+  "scenario_fit": [
+    "cualquier bot que necesite branding y system prompt por cliente sin hardcodear marca",
+    "widget o canal que debe funcionar en modo genérico cuando aún no hay Firestore/credenciales configuradas"
+  ],
+  "origin": {
+    "repo": "rigbot-deepseek (variante más completa cotejada en rigbot-2.5 y rigbot-zero)",
+    "paths": [
+      "lib/chat_modules/config_manager.js"
+    ]
+  },
+  "runtime": "node",
+  "mount": "modules/config/client-config",
+  "deps": [],
+  "env": [
+    {
+      "key": "FIREBASE_PROJECT_ID",
+      "required": false,
+      "description": "Project ID de Firebase para inicializar el módulo auth/firebase-admin. Si falta, getConfig degrada a bot.config.json + defaults genéricos."
+    },
+    {
+      "key": "GOOGLE_APPLICATION_CREDENTIALS",
+      "required": false,
+      "description": "Ruta al service account JSON (o FIREBASE_SERVICE_ACCOUNT_JSON, ver módulo auth/firebase-admin) para leer clients/{clientId}. Opcional: sin esto el módulo sigue funcionando en modo fallback."
+    }
+  ],
+  "slots": {
+    "descripcion": "brand_name lo declara el módulo base (no se repite aquí); system_prompt es propio de este módulo.",
+    "system_prompt": {
+      "type": "string",
+      "required": false,
+      "description": "Prompt base del bot cuando no hay Firestore disponible o el doc del cliente no trae basePrompt. Si se omite, se usa un prompt genérico."
+    }
+  },
+  "provides": [
+    "config.get"
+  ],
+  "requires": [],
+  "compatible_with": [],
+  "gotchas": [
+    "Firestore es opcional en tiempo de require: el módulo auth/firebase-admin se carga lazy vía require relativo dentro de un try/catch — si no está montado o sin credenciales, getConfig() degrada a bot.config.json (slots.brand_name/system_prompt) sin lanzar excepción.",
+    "Patrón heredado de los 3 orígenes: coacción numérica con `Number(x) || default` — un 0 explícito en Firestore (ej. calendarQueryDays: 0) colapsa al default, no es bug, es el comportamiento probado en producción.",
+    "PLAN_LIMITS con nombres de plan de marca (rig-pro/rig-alpha/rig-legend/zero) es específico de RIG y NO se portó — limits expone solo campos genéricos (plan crudo, maxSuggestions, calendarQueryDays, calendarMaxUserRequestDays).",
+    "raw es el doc crudo de clients/{clientId} tal cual viene de Firestore (o null en fallback) — quien llame a getConfig() no debe asumir que todos sus campos existen."
+  ],
+  "status": "verificado"
+}

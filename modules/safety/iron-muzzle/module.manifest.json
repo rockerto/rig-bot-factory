@@ -1,0 +1,42 @@
+{
+  "$schema": "../../../docs/module-manifest.schema.json",
+  "name": "safety/iron-muzzle",
+  "function": "safety",
+  "scenario_fit": [
+    "bot con panel de atención humana donde un agente puede tomar control de una conversación y el bot debe dejar de generar respuestas de inmediato, sin depender de nada que envíe el cliente/widget",
+    "cualquier escenario donde la señal de 'humano tomó la sesión' vive en un store server-side compartido entre el endpoint de chat y el panel de agentes"
+  ],
+  "origin": {
+    "repo": "rigbot-job",
+    "paths": [
+      "apps/api/src/lib/security/bozal.ts"
+    ]
+  },
+  "runtime": "nextjs",
+  "mount": "modules/safety/iron-muzzle",
+  "deps": [],
+  "env": [],
+  "slots": {
+    "descripcion": "El texto que ve el usuario mientras la sesión está en takeover humano es parametrizable — sin override, el caller usa DEFAULT_TAKEOVER_WAITING_MESSAGE (genérico, sin nombre de institución/marca).",
+    "waitingMessage": {
+      "type": "string",
+      "required": false,
+      "description": "Mensaje mostrado al usuario cuando IronMuzzle.check() devuelve allowed:false. Default: DEFAULT_TAKEOVER_WAITING_MESSAGE. El caller es quien decide cuándo mostrarlo, este módulo solo lo exporta como default neutro."
+    }
+  },
+  "provides": [
+    "safety.takeover"
+  ],
+  "requires": [
+    "session.store"
+  ],
+  "compatible_with": [],
+  "gotchas": [
+    "Zero-trust real: check() lee takeoverState únicamente desde el store server-side (TakeoverStore.get). Nunca aceptar un flag de takeover enviado por el cliente/widget — ese fue el requisito de diseño original ('la lógica es server-side estricta').",
+    "check() sobre una sesión inexistente (store.get devuelve null) hace fail-open: allowed:true, reason:'session_not_found'. Es intencional (una sesión nueva nunca debería bloquear al bot), pero significa que un sessionId mal generado o un store caído silenciosamente deja pasar todo el tráfico al LLM — el caller debe loguear ese caso si le importa distinguirlo de un takeover real.",
+    "TakeoverStore es un contrato mínimo (get + setTakeoverState), no el SessionStore completo del origen — se recorta a propósito para no acoplar este módulo a un store con más superficie (create/appendMessage/list) de la que realmente usa.",
+    "onEvent es un callback opcional, no una dependencia declarada de otro módulo: el logging de seguridad/auditoría (severity, sink, retención) queda fuera de este módulo por diseño — el caller decide dónde y cómo registrar los tres tipos de evento (takeover_blocked/started/ended).",
+    "startTakeover/endTakeover no son atómicos entre sí — si dos agentes llaman startTakeover casi simultáneo, gana el último write del store; este módulo no implementa locking, asume que el store o el panel resuelven la concurrencia."
+  ],
+  "status": "extraido-sin-probar"
+}
